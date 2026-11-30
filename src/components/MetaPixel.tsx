@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useRef } from "react";
-import { PIXEL_ID, track, trackCustom } from "@/lib/pixel";
+import { PIXEL_ID, rememberAttribution, track, trackCustom } from "@/lib/pixel";
 import { BOOKING_URL } from "./ui";
 
 // The calendar widget tells the page a booking went through with this message.
@@ -37,6 +37,7 @@ export function MetaPixel() {
 
   // The base code sends the first PageView; later navigations happen without a page load.
   useEffect(() => {
+    rememberAttribution();
     if (first.current) first.current = false;
     else track("PageView");
     const slug = pathname.match(/^\/case-studies\/([^/]+)/)?.[1];
