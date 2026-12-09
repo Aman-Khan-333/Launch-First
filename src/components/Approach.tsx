@@ -80,7 +80,7 @@ function PriceGraphic() {
           Locked
         </span>
       </div>
-      <div className="bx-price__num">$9,999</div>
+      <div className="bx-price__num">$9,000</div>
       <ul className="bx-price__scope">
         {["Scope agreed", "Day-by-day plan", "No hourly billing"].map((s, i) => (
           <li key={s} style={{ "--i": i } as React.CSSProperties}>

@@ -53,7 +53,7 @@ export function Hero() {
           </h1>
           <p className="lead hero__lead">
             A production-ready product you can put in front of users and investors. Fixed scope and price of
-            $9,999 only, built by a dedicated team. You own 100% of the code and IP.
+            $9,000 only, built by a dedicated team. You own 100% of the code and IP.
           </p>
           <div className="hero__actions">
             <MeetCallButton />

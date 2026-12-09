@@ -31,7 +31,7 @@ export function Pricing() {
         <div className="price-card__main">
           <p className="price-card__under">Your fixed price</p>
           <p className="price-card__amount">
-            $9,999 <span>(only)</span>
+            $9,000 <span>(only)</span>
           </p>
           <PriceRange />
           <p className="price-card__desc">

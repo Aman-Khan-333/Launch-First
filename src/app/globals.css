@@ -2838,7 +2838,7 @@ html.bento-cursor-on * {
   color: #000;
 }
 
-/* $4,000 → $9,999 range bar: fills to the cap when the card scrolls in (PriceRange.tsx) */
+/* $4,000 → $9,000 range bar: fills to the cap when the card scrolls in (PriceRange.tsx) */
 .price-range {
   max-width: 520px;
   margin-top: 22px;
@@ -4419,7 +4419,7 @@ html.lenis.lenis-stopped {
     padding: 28px 28px 0;
   }
 
-  /* "$9,999 (only)" on one line down to 360px wide */
+  /* "$9,000 (only)" on one line down to 360px wide */
   .price-card__amount {
     font-size: 44px;
     line-height: 52px;

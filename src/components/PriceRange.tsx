@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * Price range bar on the pricing card: when the card scrolls into view the bar fills from the $4,000 start to
- * the $9,999 cap, and the cap label locks in green. Replays every time the card comes back into view;
+ * the $9,000 cap, and the cap label locks in green. Replays every time the card comes back into view;
  * reduced-motion users see it already filled.
  */
 export function PriceRange() {
@@ -50,7 +50,7 @@ export function PriceRange() {
             <rect x="5" y="11" width="14" height="10" rx="2" />
             <path d="M8 11V8a4 4 0 0 1 8 0v3" />
           </svg>
-          <b>$9,999</b> capped
+          <b>$9,000</b> capped
         </span>
       </div>
     </div>
