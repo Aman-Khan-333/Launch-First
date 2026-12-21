@@ -10,3 +10,4 @@ tsconfig.tsbuildinfo
 
 # Original case study screenshots (compressed marquee cards live in public/images/hero)
 /Case Studies/
+.vercel

@@ -273,3 +273,28 @@ export function TrendDownIcon({ className }: IconProps) {
     </LineIcon>
   );
 }
+
+/* ---------- Feature card icons (ContentPage "features" blocks), same line style as the concern cards ---------- */
+
+const line = (children: React.ReactNode) =>
+  function Icon({ className }: IconProps) {
+    return <LineIcon className={className}>{children}</LineIcon>;
+  };
+
+export const FEATURE_ICONS = {
+  pen: line(<><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16Z" /><path d="m14.5 6.5 3 3" /></>),
+  rocket: line(<><path d="M12 15 9 12a15 15 0 0 1 9-8.5 1 1 0 0 1 1.5 1.5A15 15 0 0 1 12 15Z" /><path d="M9 12H5l2-4h4M12 15v4l4-2v-4M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2" /></>),
+  users: line(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></>),
+  key: line(<><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9M17 6l3 3M14 9l2 2" /></>),
+  shield: line(<><path d="M12 3 20 6v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6Z" /><path d="m9 12 2 2 4-4" /></>),
+  file: line(<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></>),
+  message: line(<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />),
+  camera: line(<><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" /><circle cx="12" cy="13.5" r="3.5" /></>),
+  sparkles: line(<><path d="m12 3 1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8Z" /><path d="m19 15 .8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z" /></>),
+  building: line(<><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18" /><path d="M8 7h4M8 11h4M8 15h4" /></>),
+  bulb: line(<><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" /></>),
+  wallet: line(<><path d="M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12" /><path d="M16 13.5h.01" /></>),
+  chart: line(<path d="M4 20V10M10 20V4M16 20v-7M2 20h20" />),
+  trend: line(<><path d="m3 17 6.5-6.5 4 4L21 7" /><path d="M15 7h6v6" /></>),
+  compass: line(<><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5Z" /></>),
+};

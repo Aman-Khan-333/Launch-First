@@ -35,6 +35,10 @@ export function Loader() {
     let doneTimer: number | undefined;
     const exitTimer = window.setTimeout(() => {
       window.removeEventListener("scroll", holdTop);
+      // A link to a section (/industries#fintech, or an old page that redirects to one): the hold above kept the page
+      // at the top, so go to the section now, as the loader lifts.
+      const target = window.location.hash && document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      if (target) target.scrollIntoView({ block: "start" });
       root.classList.add("is-entering");
       root.classList.remove("is-loading");
       window.dispatchEvent(new Event("loader:exit"));

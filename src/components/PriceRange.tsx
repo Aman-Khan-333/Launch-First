@@ -50,7 +50,7 @@ export function PriceRange() {
             <rect x="5" y="11" width="14" height="10" rx="2" />
             <path d="M8 11V8a4 4 0 0 1 8 0v3" />
           </svg>
-          <b>$9,000</b> capped
+          <b>$9,000</b> standard build
         </span>
       </div>
     </div>

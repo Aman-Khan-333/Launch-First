@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import Link from "next/link";
 import { LegalPage, type LegalSection } from "@/components/LegalPage";
 
-export const metadata: Metadata = {
-  title: "Terms of Service — Launch First",
+export const metadata: Metadata = pageMeta({
+  title: "Terms of Service | Launch First",
   description: "The terms that apply when you use the Launch First website and request our services.",
-};
+  path: "/terms",
+});
 
 const EMAIL = "info@launchfirst.com";
 const mail = <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;

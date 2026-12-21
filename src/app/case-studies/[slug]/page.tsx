@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import { HeroGlow } from "@/components/HeroGlow";
+import { pageMeta } from "@/lib/meta";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaseCard } from "@/components/CaseStudies";
-import { CaseScene, Phone, Window } from "@/components/CaseScene";
+import { CaseScene, Phone, Window, sceneLayout } from "@/components/CaseScene";
 import { Footer } from "@/components/Footer";
-import { Asterisk, Check, ChevronRight } from "@/components/icons";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { Asterisk, Check } from "@/components/icons";
 import { Nav } from "@/components/Nav";
 import { MeetCallButton, SectionHeader } from "@/components/ui";
 import { cases, getCase, phoneScreens, platformsOf } from "@/data/cases";
+import { caseLinks } from "@/lib/case-links";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,7 +23,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = getCase((await params).slug);
   if (!c) return {};
-  return { title: `${c.name} case study — Launch First`, description: c.summary };
+  return pageMeta({ title: `${c.name} case study — Launch First`, description: c.summary, path: `/case-studies/${c.slug}` });
 }
 
 /** Section label on the left: "✳ Introduction" */
@@ -42,8 +46,10 @@ export default async function CaseStudyPage({ params }: Props) {
   const index = cases.indexOf(c);
   const more = [1, 2, 3].map((step) => cases[(index + step) % cases.length]);
 
-  const facts = [
-    { label: "Industry", value: c.tag },
+  const { service, industry } = caseLinks(c.slug);
+  const facts: { label: string; value: string; href?: string }[] = [
+    { label: "Industry", value: c.tag, href: industry },
+    { label: "Service", value: service.label, href: service.href },
     { label: "Platforms", value: platformsOf(c) },
     ...(c.stack ? [{ label: "Built with", value: c.stack.join(" / ") }] : []),
     ...(c.timeline === null ? [] : [{ label: "Timeline", value: c.timeline ?? "14 days" }]),
@@ -60,40 +66,49 @@ export default async function CaseStudyPage({ params }: Props) {
   const appScreen = c.mobile ? phoneScreens(c)[0] : null;
   // Designed app screens get their own strip, each in a device frame.
   const phones = c.screens ? phoneScreens(c) : [];
+  // Web products carry their name and summary in the banner, beside the screenshot.
+  const nameInBanner = sceneLayout(c) === "web";
 
   return (
     <>
       <Nav />
       <main className="cs2">
         <div className="cs-top">
-          <Image className="hero__glow" src="/images/hero-corner-glow.webp" alt="" width={1200} height={1010} sizes="1000px" priority unoptimized />
+          <HeroGlow />
           <div className="cs2-back container">
-            <Link href="/case-studies" className="cs-back">
-              <span className="cs-back__icon" aria-hidden="true">
-                <ChevronRight />
-              </span>
-              All case studies
-            </Link>
+            <Breadcrumbs
+              trail={[
+                { name: "Home", path: "/" },
+                { name: "Case studies", path: "/case-studies" },
+                { name: c.name, path: `/case-studies/${c.slug}` },
+              ]}
+            />
           </div>
           <div className="cs2-banner container">
-            <CaseScene c={c} variant="hero" priority />
+            <CaseScene c={c} variant="hero" priority>
+              <span className="scene__tag">{c.tag}</span>
+              <h1 className="scene__title">{c.name}</h1>
+              <p className="scene__summary">{c.summary}</p>
+            </CaseScene>
           </div>
         </div>
 
-        <header className="cs2-head container">
-          <h1 className="cs2-head__title">{c.name}</h1>
-        </header>
+        {!nameInBanner && (
+          <header className="cs2-head container">
+            <h1 className="cs2-head__title">{c.name}</h1>
+          </header>
+        )}
 
         <section className="cs2-row container">
           <Label>Introduction</Label>
           <div className="cs2-row__body">
-            <p className="cs2-lede">{c.summary}</p>
+            {!nameInBanner && <p className="cs2-lede">{c.summary}</p>}
             {c.background && <p className="cs2-copy">{c.background}</p>}
             <dl className="cs2-facts">
               {facts.map((f) => (
                 <div key={f.label} className="cs2-facts__row">
                   <dt>{f.label}</dt>
-                  <dd>{f.value}</dd>
+                  <dd>{f.href ? <Link href={f.href}>{f.value}</Link> : f.value}</dd>
                 </div>
               ))}
             </dl>
@@ -244,14 +259,14 @@ export default async function CaseStudyPage({ params }: Props) {
             <div className="vids__cta container">
               <div>
                 <h2 className="vids__cta-title">Want results like {c.name}?</h2>
-                <p className="vids__cta-text">A working product live in 14 days, at a fixed price of $9,000 only.</p>
+                <p className="vids__cta-text">A working product live in 14 days, at a fixed price of $4,000 to $9,000.</p>
               </div>
               <MeetCallButton />
             </div>
           </div>
         </section>
       </main>
-      <Footer base="/" />
+      <Footer />
     </>
   );
 }

@@ -42,14 +42,50 @@ export function Window({ c, sizes, priority }: { c: CaseStudy; sizes: string; pr
  * - a web product: the browser window, running off the bottom edge
  * "tile" is the card on /case-studies; "hero" is the banner at the top of a case study.
  */
-export function CaseScene({ c, variant, priority = false }: { c: CaseStudy; variant: "tile" | "hero"; priority?: boolean }) {
+/** `asWeb`: show a web + mobile product by its web screenshot (used when the list is filtered to web platforms). */
+export function sceneLayout(c: CaseStudy, asWeb = false) {
+  if (asWeb && c.image && c.kind.includes("web")) return "web";
+  const phones = phoneScreens(c);
+  return c.mockup ? "mockup" : phones.length >= 3 ? "phones" : phones.length ? "combo" : "web";
+}
+
+/**
+ * Web products: the card screenshot already carries its own backdrop and window edge, and runs off its right and
+ * bottom edges by design. So it isn't framed again: it fills a tile, and in the banner it stands at the right,
+ * meeting the banner's right and bottom edges, with the project's name and summary (children) on the left.
+ */
+export function CaseScene({ c, variant, priority = false, asWeb = false, children }: {
+  c: CaseStudy;
+  variant: "tile" | "hero";
+  priority?: boolean;
+  asWeb?: boolean;
+  children?: React.ReactNode;
+}) {
   const phones = phoneScreens(c);
   const hero = variant === "hero";
   const winSizes = hero ? "(max-width: 900px) 100vw, 1000px" : "(max-width: 760px) 100vw, 640px";
   const phoneSizes = hero ? "(max-width: 900px) 30vw, 260px" : "(max-width: 760px) 30vw, 180px";
-  // Apps with designed screens stand as three phones; a web product sits whole in its browser window.
-  const layout = c.mockup ? "mockup" : phones.length >= 3 ? "phones" : phones.length ? "combo" : "web";
+  // Apps with designed screens stand as three phones; a web product shows its screenshot card.
+  const layout = sceneLayout(c, asWeb);
   const style = { "--t1": c.tint[0], "--t2": c.tint[1] } as React.CSSProperties;
+
+  if (layout === "web") {
+    const img = asWeb && c.image ? { src: `/images/hero/${c.image}.png`, width: 850, height: 844 } : cardImage(c);
+    return (
+      <div className={`scene scene--${variant} scene--web`} style={style}>
+        {hero && children && <div className="scene__intro">{children}</div>}
+        <Image
+          className="scene__shot"
+          src={img.src}
+          alt={`${c.name} product screenshot`}
+          width={img.width}
+          height={img.height}
+          sizes={hero ? "(max-width: 760px) 100vw, 700px" : "(max-width: 760px) 100vw, 640px"}
+          priority={priority}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={`scene scene--${variant} scene--${layout}`} style={style}>
@@ -72,7 +108,7 @@ export function CaseScene({ c, variant, priority = false }: { c: CaseStudy; vari
             ))}
           </div>
         )}
-        {(layout === "combo" || layout === "web") && <Window c={c} sizes={winSizes} priority={priority} />}
+        {layout === "combo" && <Window c={c} sizes={winSizes} priority={priority} />}
         {layout === "combo" && <Phone screen={phones[0]} sizes={phoneSizes} priority={priority} className="phone--float" />}
       </div>
     </div>

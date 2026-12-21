@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { HeroGlow } from "@/components/HeroGlow";
 import { Asterisk } from "./icons";
 import { MeetCallButton } from "./ui";
 import { StripHover } from "./StripHover";
@@ -40,7 +41,7 @@ export function Hero() {
     <>
       <section className="hero">
         {/* Decorative: loads after the headline and fonts instead of competing with them */}
-        <Image className="hero__glow" src="/images/hero-corner-glow.webp" alt="" width={1200} height={1010} sizes="1000px" loading="eager" fetchPriority="low" unoptimized />
+        <HeroGlow />
 
         <div className="hero__content">
           <h1 className="h1">
@@ -52,8 +53,9 @@ export function Hero() {
             .
           </h1>
           <p className="lead hero__lead">
-            A production-ready product you can put in front of users and investors. Fixed scope and price of
-            $9,000 only, built by a dedicated team. You own 100% of the code and IP.
+            We&apos;re an MVP development company for startups: a production-ready product you can put
+            in front of users and investors. Fixed scope, fixed price of $4,000 to $9,000 and a
+            dedicated team. You own 100% of the code and IP.
           </p>
           <div className="hero__actions">
             <MeetCallButton />
@@ -78,9 +80,10 @@ export function Hero() {
                         height={kind.h}
                         // Card widths from globals.css (smaller under 640px), so phones get phone-sized files
                         sizes={kind.sizes}
-                        // First cards load straight away, but without high priority: they sit under the loading
-                        // screen, so the headline and fonts get the bandwidth first.
+                        // First cards load straight away. The very first one is the largest thing on a phone's
+                        // first screen (its LCP element), so it gets high priority; the rest stay at normal.
                         loading={p.copy === 1 && p.i < VISIBLE_AT_LOAD ? "eager" : "lazy"}
+                        fetchPriority={p.copy === 1 && p.i === 0 ? "high" : undefined}
                       />
                     );
                   })}

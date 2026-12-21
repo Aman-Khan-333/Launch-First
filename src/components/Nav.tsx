@@ -6,26 +6,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronRight } from "./icons";
 import { BOOKING_URL } from "./ui";
 
-// Home page menu, in the order the sections appear on the page. The white pill follows the reader: each
-// section's link lights up once the section reaches SPY_LINE (a fraction of the viewport height from the
-// top); above them all, Home is lit. Portfolio is the case studies; Contact Us is the get-pricing form.
+// Same menu on every page. The white pill sits under the section of the site you're in (none on the home page).
 const navLinks = [
-  { label: "Home", href: "#" },
-  { label: "Testimonials", href: "#testimonials" },
-  { label: "Portfolio", href: "#case-studies" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "Contact Us", href: "#get-pricing" },
-  { label: "FAQs", href: "#faq" },
+  { label: "Services", href: "/services" },
+  { label: "Case Studies", href: "/case-studies" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "How It Works", href: "/how-it-works" },
+  { label: "About", href: "/about" },
 ];
-const SPY_LINE = 0.4;
-
-// On the case study pages: the same menu, with Portfolio opening the full list and the rest
-// going back to their section on the home page.
-const caseStudyLinks = navLinks.map((l) => {
-  if (l.href === "#") return { ...l, href: "/" };
-  if (l.href === "#case-studies") return { ...l, href: "/case-studies" };
-  return { ...l, href: `/${l.href}` };
-});
 
 // Scroll distance (px) in one direction before the bar hides or comes back, so tiny jitters don't toggle it.
 const HIDE_AFTER = 8;
@@ -43,13 +31,23 @@ const blurLayers = [0.5, 1, 2, 4];
 export function Nav() {
   const ref = useRef<HTMLElement>(null);
   const pathname = usePathname();
-  const onHome = pathname === "/";
-  const links = onHome ? navLinks : caseStudyLinks;
-  const sectionHref = (hash: string) => (onHome ? hash : `/${hash}`);
   const [dark, setDark] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [spied, setSpied] = useState("#"); // home page: link of the section in view
-  const activeHref = onHome ? spied : (caseStudyLinks.find((l) => l.href !== "/" && pathname.startsWith(l.href))?.href ?? "/");
+  const [open, setOpen] = useState(false); // tablets and phones: the menu panel
+  const activeHref = navLinks.find((l) => pathname === l.href || pathname.startsWith(`${l.href}/`))?.href;
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onPointer = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
 
   // Slide the white pill under the active link.
   const menuRef = useRef<HTMLElement>(null);
@@ -89,16 +87,6 @@ export function Nav() {
         return r.top <= y && r.bottom >= y;
       });
       setDark(overDark);
-
-      if (pathname === "/") {
-        const line = window.innerHeight * SPY_LINE;
-        let current = "#";
-        for (const l of navLinks) {
-          const section = l.href.length > 1 ? document.querySelector(l.href) : null;
-          if (section && section.getBoundingClientRect().top <= line) current = l.href;
-        }
-        setSpied(current);
-      }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -119,7 +107,7 @@ export function Nav() {
   }, [pathname]); // re-check the dark sections after moving to another page
 
   return (
-    <header ref={ref} className={`nav-bar${dark ? " is-dark" : ""}${hidden ? " is-hidden" : ""}`}>
+    <header ref={ref} className={`nav-bar${dark ? " is-dark" : ""}${hidden && !open ? " is-hidden" : ""}`}>
       <div className="nav-bar__blur" aria-hidden="true">
         {blurLayers.map((blur, i) => {
           const start = (i / blurLayers.length) * 100;
@@ -152,18 +140,16 @@ export function Nav() {
               style={{ width: pill.w, transform: `translate(${pill.x}px, -50%)` }}
             />
           )}
-          {links.map((l) => {
-            const className = l.href === activeHref ? "nav__link is-active" : "nav__link";
-            return l.href.startsWith("#") && onHome ? (
-              <a key={l.label} href={l.href} className={className}>
-                {l.label}
-              </a>
-            ) : (
-              <Link key={l.label} href={l.href.startsWith("#") ? sectionHref(l.href) : l.href} className={className}>
-                {l.label}
-              </Link>
-            );
-          })}
+          {navLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={l.href === activeHref ? "nav__link is-active" : "nav__link"}
+              aria-current={l.href === pathname ? "page" : undefined}
+            >
+              {l.label}
+            </Link>
+          ))}
         </nav>
         <div className="nav__cta">
           <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
@@ -172,8 +158,26 @@ export function Nav() {
             </span>
             <span className="nav__cta-label">Book a Call</span>
           </a>
+          <button
+            type="button"
+            className="nav__toggle"
+            aria-expanded={open}
+            aria-controls="nav-panel"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen(!open)}
+          >
+            <span />
+            <span />
+          </button>
         </div>
       </div>
+      <nav id="nav-panel" className="nav__panel" aria-label="Menu" hidden={!open}>
+        {[{ label: "Home", href: "/" }, ...navLinks, { label: "Guides", href: "/guides" }, { label: "Industries", href: "/industries" }, { label: "FAQ", href: "/faq" }].map((l) => (
+          <Link key={l.href} href={l.href} aria-current={l.href === pathname ? "page" : undefined} onClick={() => setOpen(false)}>
+            {l.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

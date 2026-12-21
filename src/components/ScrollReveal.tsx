@@ -2,11 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { whenPageShows } from "@/lib/page-shows";
 
 // Everything that slides up into place when its section scrolls into view.
-// The home hero is left out on purpose: it sits under the loading screen, which reveals it as the
-// columns lift. Hiding it (opacity 0) until then would make Google count the headline as painting
-// late and hurt LCP and Speed Index.
+// The first screen of every page is left out on purpose (FIRST_SCREEN): it sits under the loading screen, which
+// reveals it as the columns lift. Hiding it (opacity 0) until then makes Google count the headline, intro and
+// banner as painting late (after the JavaScript runs), which pushed LCP to about 3 s on phones.
+export const FIRST_SCREEN = ".hero, .cs-top, .legal__head";
 // Headings aren't listed: they blur in word by word instead (HeadingWords.tsx).
 const SELECTOR = [
   // shared section headers
@@ -35,12 +37,34 @@ const SELECTOR = [
   ".v-card",
   ".vids__cta > div > p",
   ".vids__cta .meet-glow",
+  ".pg-cta__facts li",
   // get pricing
   ".get-pricing__points li",
   ".get-pricing .mail-link",
   ".form__row",
   ".form > .field",
   ".btn-primary--form",
+  // content pages (ContentPage.tsx)
+  ".pg-head__lead",
+  ".pg-head__cta",
+  ".pg-facts > div",
+  ".pg-row__title",
+  ".pg-row__body > .pg-text",
+  ".pg-list li",
+  ".pg-steps li",
+  ".pg-quote",
+  ".pg-table",
+  ".pg-links li",
+  ".pg-features li",
+  ".pg-show li",
+  ".pg-more",
+  ".nf__code",
+  ".nf__home",
+  // legal pages
+  ".legal__updated",
+  ".legal__toc",
+  ".legal__intro",
+  ".legal__section",
   // remaining boxes (bento cards, process steps and stats run their own sequences)
   ".cases__more",
   // faq + footer
@@ -92,7 +116,7 @@ export function ScrollReveal() {
     const sequenced = SEQUENCED.map((s) => document.querySelector<HTMLElement>(s)).filter((s): s is HTMLElement => !!s);
     // The case studies live inside .process but reveal on their own as they scroll in.
     const els = [...document.querySelectorAll<HTMLElement>(SELECTOR)].filter(
-      (el) => (!sequenced.some((s) => s.contains(el)) || el.closest(".cases")) && !el.closest(".hero"),
+      (el) => (!sequenced.some((s) => s.contains(el)) || el.closest(".cases")) && !el.closest(FIRST_SCREEN),
     );
     els.forEach((el) => el.classList.add("reveal"));
 
@@ -149,23 +173,35 @@ export function ScrollReveal() {
     );
     sequenced.forEach((s) => s.classList.add("will-reveal"));
 
-    // Hold everything until the loading screen starts lifting, so the hero animates in view.
+    // Content pages: the line above each row draws itself, and the rail through numbered steps grows (pages.css).
+    const rows = [...document.querySelectorAll<HTMLElement>(".pg-row")];
+    const rowIo = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-drawn");
+          rowIo.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    rows.forEach((r) => r.classList.add("will-draw"));
+
+    // Hold everything until the loading screen (or the page-change columns) starts lifting, so it animates in view.
     const start = () => {
       els.forEach((el) => io.observe(el));
       sequenced.forEach((s) => sectionIo.observe(s));
+      rows.forEach((r) => rowIo.observe(r));
     };
-    if (document.documentElement.classList.contains("is-loading")) {
-      window.addEventListener("loader:exit", start, { once: true });
-    } else {
-      start();
-    }
+    const stopWaiting = whenPageShows(start);
 
     return () => {
       io.disconnect();
       sectionIo.disconnect();
+      rowIo.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("scroll", trackVelocity);
-      window.removeEventListener("loader:exit", start);
+      stopWaiting();
     };
   }, [pathname]); // client-side navigation brings in new elements to reveal
 

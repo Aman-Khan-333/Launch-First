@@ -44,7 +44,7 @@ export function LegalPage({
           </article>
         </div>
       </main>
-      <Footer base="/" />
+      <Footer />
     </>
   );
 }

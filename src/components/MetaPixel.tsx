@@ -22,6 +22,7 @@ const labelOf = (el: Element) =>
   (el.getAttribute("aria-label") || (el as HTMLElement).innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
 
 /**
+ * Loads on launchfirst.com only, so previews and local testing don't count as visits.
  * Meta pixel: the base code (PageView), plus the events the ads are measured on.
  * - PageView on every page, including client-side navigations
  * - ViewContent on a case study
@@ -83,11 +84,11 @@ export function MetaPixel() {
   return (
     <>
       <Script id="meta-pixel" strategy="afterInteractive">
-        {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        {`if(/(^|\\.)launchfirst\\.com$/.test(location.hostname)){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
 n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','${PIXEL_ID}');fbq('track','PageView');`}
+fbq('init','${PIXEL_ID}');fbq('track','PageView');}`}
       </Script>
       <noscript>
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1329,6 +1329,16 @@ html.bento-cursor-on * {
   text-align: center;
 }
 
+.bx-app__example {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
 .bx-live {
   display: inline-flex;
   align-items: center;
@@ -3966,6 +3976,19 @@ button.btn-primary {
   }
 }
 
+/* Touch screens don't load Lenis (SmoothScroll.tsx), so in-page links glide natively there */
+@media not (any-pointer: fine) {
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* ---------- Scroll reveal: section elements slide up into place ---------- */
 
 /* Uses `translate` (not `transform`) so it stacks with elements already positioned by transform.
@@ -3988,32 +4011,27 @@ button.btn-primary {
   filter: none;
 }
 
-/* Headings blur in word by word (HeadingWords.tsx adds .words, then .words-in once in view) */
+/* Headings fade and rise in word by word (HeadingWords.tsx adds .words, then .words-in once in view).
+   No blur: a blur filter on every word was the costliest thing on the page while scrolling (Dec 2026). */
 .words .word {
   display: inline-block;
   opacity: 0;
-  filter: blur(10px);
   translate: 0 0.22em;
   transition:
     opacity 0.6s cubic-bezier(0.33, 0, 0.67, 1),
-    filter 0.7s cubic-bezier(0.33, 0, 0.67, 1),
     translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: calc(var(--i) * var(--word-stagger, 0.07s));
 }
 
 .words.words-in .word {
   opacity: 1;
-  filter: none;
   translate: none;
 }
 
 /* The swash under "certainty." follows once the words are in */
 .words .concerns__swash {
   opacity: 0;
-  filter: blur(8px);
-  transition:
-    opacity 0.6s cubic-bezier(0.33, 0, 0.67, 1),
-    filter 0.7s cubic-bezier(0.33, 0, 0.67, 1);
+  transition: opacity 0.6s cubic-bezier(0.33, 0, 0.67, 1);
 }
 
 .words.words-in .concerns__swash {
@@ -4798,39 +4816,6 @@ html.lenis.lenis-stopped {
   text-wrap: pretty;
 }
 
-.cs-back {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
-  margin-bottom: 32px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  color: var(--text-80);
-  transition: color 0.2s;
-}
-
-.cs-back:hover {
-  color: #000;
-}
-
-.cs-back__icon {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background: var(--tint);
-  color: #000;
-}
-
-.cs-back__icon svg {
-  width: 12px;
-  height: 12px;
-  transform: rotate(180deg);
-}
-
 .cs-meta {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -5611,6 +5596,119 @@ html.has-modal {
   height: auto;
 }
 
+/* Web products (CaseScene.tsx): the screenshot card fills a tile, and in the banner stands at the right, meeting the
+   banner's right and bottom edges, with the name and summary on the left. The card has its own backdrop, so its
+   left edge fades into the scene's. */
+.scene__shot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tile__link:hover .scene__shot {
+  transform: scale(1.03);
+}
+
+.scene--hero.scene--web {
+  aspect-ratio: 2 / 1;
+}
+
+.scene--hero .scene__shot {
+  inset: 0 0 0 auto;
+  width: 50%;
+  object-fit: cover;
+  object-position: top left;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%);
+  mask-image: linear-gradient(to right, transparent, #000 22%);
+}
+
+.scene__intro {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 50%;
+  padding: 0 4cqw 0 5cqw;
+}
+
+.scene__tag {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.scene__title {
+  margin-top: 2cqw;
+  font-size: clamp(40px, 6cqw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  font-variation-settings: var(--display);
+  color: #000;
+}
+
+.scene__summary {
+  margin-top: 1.8cqw;
+  /* The heading here is just the product name, so LeadFit would cap this at the name's width (about 200px for
+     "Kynos") and wrap the summary into 7 lines. Opt out and use a fixed measure instead. */
+  --leadfit: off;
+  max-width: 32rem;
+  font-size: clamp(17px, 1.6cqw, 22px);
+  line-height: 1.45;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.68);
+}
+
+@media (max-width: 760px) {
+  .scene--hero.scene--web {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+  }
+
+  .scene__intro {
+    position: relative;
+    width: 100%;
+    padding: 32px 24px 24px;
+  }
+
+  .scene__title {
+    margin-top: 14px;
+    font-size: 44px;
+  }
+
+  .scene__summary {
+    max-width: none;
+    margin-top: 12px;
+    font-size: 17px;
+  }
+
+  .scene--hero .scene__shot {
+    position: relative;
+    inset: auto;
+    width: 92%;
+    height: auto;
+    margin-left: auto;
+    aspect-ratio: 850 / 760;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
 /* Phone in a CSS device frame around a real app screen. --w sets its width. */
 .phone {
   --w: 24cqw;
@@ -5933,10 +6031,61 @@ html.has-modal {
   padding: 8px 0 72px;
 }
 
+/* A closing call with nothing above it inside the dark block: no divider */
+.cs2-cta:not(.pg-cta) > .vids__cta:first-child {
+  margin-top: 0;
+  padding-top: 64px;
+  border-top: 0;
+}
+
 /* ---------- /case-studies/[slug] ---------- */
 
 .cs2-back {
   padding-top: 132px;
+}
+
+/* Case studies hub: the trail sits where the detail pages have theirs, so the title moves up to match */
+.cs2-crumbs {
+  padding-top: 132px;
+}
+
+.cs2-crumbs + .cs2-intro {
+  padding-top: 48px;
+}
+
+/* ---------- Breadcrumbs (Home › Guides › MVP examples) ---------- */
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.crumbs li + li::before {
+  content: "›";
+  margin: 0 8px;
+  color: rgba(0, 0, 0, 0.35);
+}
+
+.crumbs a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.crumbs a:hover {
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.crumbs [aria-current="page"] {
+  color: #000;
 }
 
 .cs2-banner {
@@ -6040,6 +6189,19 @@ html.has-modal {
   font-size: 15px;
   font-weight: 500;
   text-align: right;
+}
+
+/* Industry and service: links to the page that sells what the case study shows (lib/case-links.ts) */
+.cs2-facts dd a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #6aa83a;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.cs2-facts dd a:hover {
+  text-decoration-color: #000;
 }
 
 .cs2-statement {

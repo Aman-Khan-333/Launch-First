@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BentoCursor } from "./BentoCursor";
 import { BentoReveal } from "./BentoReveal";
 import { SectionHeader } from "./ui";
@@ -31,6 +32,7 @@ function ProductGraphic() {
           <i />
         </div>
         <div className="bx-app__main">
+          <small className="bx-app__example">Example dashboard</small>
           <div className="bx-app__stats">
             <div>
               <small>Active users</small>
@@ -249,6 +251,15 @@ export function Approach() {
         lead={
           <>
             Everything is agreed before work starts so there is nothing left to negotiate once the build begins.
+            See what our{" "}
+            <Link href="/services/mvp-development" className="lead-link">
+              MVP development services
+            </Link>{" "}
+            include, or all our{" "}
+            <Link href="/services" className="lead-link">
+              software development for startups
+            </Link>
+            .
           </>
         }
       />

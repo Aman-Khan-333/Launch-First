@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Check } from "./icons";
 import { PriceRange } from "./PriceRange";
-import { MeetCallButton, SectionHeader } from "./ui";
+import { MeetCallButton, PrimaryButton, SectionHeader } from "./ui";
 
 const included = [
   "A full, production-ready working product in 14 days",
@@ -31,7 +31,7 @@ export function Pricing() {
         <div className="price-card__main">
           <p className="price-card__under">Your fixed price</p>
           <p className="price-card__amount">
-            $9,000 <span>(only)</span>
+            $4,000 <span>to</span> $9,000
           </p>
           <PriceRange />
           <p className="price-card__desc">
@@ -56,6 +56,9 @@ export function Pricing() {
           </ul>
           <MeetCallButton wrapClassName="price-card__cta" className="btn-primary--block" />
         </div>
+      </div>
+      <div className="pg-more">
+        <PrimaryButton href="/pricing">See what affects your price</PrimaryButton>
       </div>
     </section>
   );

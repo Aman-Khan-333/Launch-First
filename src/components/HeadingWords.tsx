@@ -2,10 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { whenPageShows } from "@/lib/page-shows";
+import { FIRST_SCREEN } from "./ScrollReveal";
 
-/** Headings that reveal word by word. The home hero's h1 is left out on purpose (see ScrollReveal: hiding it
-    until the loader lifts would make the headline paint late and hurt LCP). */
-const HEADINGS = "h1.h1, h2.h2, .vids__cta-title";
+/** Headings that reveal word by word. Headings on the first screen are left out on purpose (FIRST_SCREEN in
+    ScrollReveal: hiding them until the loader lifts would make the headline paint late and hurt LCP). */
+const HEADINGS =
+  "h1.h1, h2.h2, .vids__cta-title, .pg-head__title, .legal__title, .cs2-intro__title, .cs2-head__title";
 
 /** Seconds between one word and the next. */
 const WORD_STAGGER = 0.07;
@@ -37,7 +40,7 @@ function splitWords(el: HTMLElement) {
 }
 
 /**
- * Blur-in, word by word: when a heading scrolls into view its words go from blurred and transparent to sharp,
+ * Word by word: when a heading scrolls into view its words fade and rise into place,
  * one after another (styles in globals.css). Runs on every page; skipped for reduced-motion users.
  */
 export function HeadingWords() {
@@ -46,7 +49,7 @@ export function HeadingWords() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const headings = Array.from(document.querySelectorAll<HTMLElement>(HEADINGS)).filter(
-      (h) => !h.closest(".hero") && !h.dataset.words,
+      (h) => !h.closest(FIRST_SCREEN) && !h.dataset.words,
     );
     headings.forEach((h) => {
       splitWords(h);
@@ -65,10 +68,13 @@ export function HeadingWords() {
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.2 },
     );
-    headings.forEach((h) => io.observe(h));
+    const stopWaiting = whenPageShows(() => headings.forEach((h) => io.observe(h)));
     // Tell LeadFit the headings changed shape, so it re-measures body widths
     window.dispatchEvent(new Event("resize"));
-    return () => io.disconnect();
+    return () => {
+      stopWaiting();
+      io.disconnect();
+    };
   }, [pathname]);
 
   return null;

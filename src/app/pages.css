@@ -1,0 +1,1046 @@
+/* Pages built from content/pages.ts (components/ContentPage.tsx), plus the menu panel,
+   footer columns and "see more" buttons. Colours, type and spacing follow globals.css. */
+
+/* ---------- Moving between pages (PageTransition.tsx) ---------- */
+
+.page-cover {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The columns are the loading screen's (.loader__col); leaving uses its animation, arriving this one */
+.page-cover--cover .loader__col {
+  animation-name: page-cover-up;
+}
+
+@keyframes page-cover-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ---------- Header ---------- */
+
+.pg-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 168px 0 72px;
+  text-align: center;
+}
+
+.pg-head__crumbs {
+  margin-bottom: 20px;
+}
+
+.pg-head__crumbs ol {
+  justify-content: center;
+}
+
+.pg-head__title {
+  max-width: 900px;
+  margin-top: 20px;
+  text-wrap: balance;
+}
+
+.pg-head__lead {
+  --leadfit: off;
+  max-width: 680px;
+  margin-top: 22px;
+  font-size: 18px;
+  line-height: 28px;
+  letter-spacing: -0.007em;
+  font-weight: 500;
+  color: var(--text-80);
+  text-wrap: pretty;
+}
+
+.pg-head__updated {
+  margin-top: 14px;
+  font-size: 15px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.pg-head__cta {
+  margin-top: 36px;
+}
+
+/* ---------- Facts strip ---------- */
+
+.pg-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-radius: 16px;
+  background: var(--tint);
+}
+
+.pg-facts > div {
+  padding: 26px 28px;
+}
+
+.pg-facts > div + div {
+  border-left: 1px solid var(--pill-border);
+}
+
+.pg-facts dt {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.pg-facts dd {
+  margin-top: 6px;
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  font-variation-settings: var(--display);
+}
+
+.pg-facts dd span {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: rgba(0, 0, 0, 0.62);
+  font-variation-settings: var(--text);
+}
+
+/* ---------- Body rows ---------- */
+
+.pg-body {
+  padding: 40px 0 24px;
+}
+
+.pg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 48px;
+  padding: 52px 0;
+}
+
+.pg-row {
+  position: relative;
+}
+
+/* Sections that are link targets (/industries#fintech): the heading lands clear of the fixed nav.
+   The row's own top padding (52px) already gives room, so less margin is needed than elsewhere. */
+.pg-row[id] {
+  scroll-margin-top: 60px;
+}
+
+.pg-row + .pg-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  transform-origin: left;
+}
+
+/* Scroll in: the line draws from the left, and the rail through numbered steps grows down (ScrollReveal.tsx) */
+.pg-row.will-draw::before {
+  transform: scaleX(0);
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.pg-row.will-draw .pg-steps::before {
+  transform: scaleY(0);
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.25s;
+}
+
+.pg-row.is-drawn::before,
+.pg-row.is-drawn .pg-steps::before {
+  transform: none;
+}
+
+.pg-row__title {
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  font-variation-settings: var(--display);
+  text-wrap: balance;
+}
+
+.pg-row__body {
+  max-width: 800px;
+}
+
+.pg-text {
+  --leadfit: off;
+  font-size: 17px;
+  line-height: 28px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.75);
+  text-wrap: pretty;
+}
+
+.pg-text + .pg-text,
+.pg-text + .pg-list {
+  margin-top: 16px;
+}
+
+.pg-text strong,
+.pg-list strong,
+.pg-table strong {
+  font-weight: 600;
+  color: #000;
+}
+
+.lead-link,
+.pg-text a,
+.pg-list a,
+.pg-table a {
+  color: #000;
+  text-decoration: underline;
+  text-decoration-color: #6aa83a;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.lead-link:hover,
+.pg-text a:hover,
+.pg-list a:hover,
+.pg-table a:hover {
+  text-decoration-color: #000;
+}
+
+.pg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pg-list li {
+  display: flex;
+  gap: 14px;
+  font-size: 17px;
+  line-height: 28px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.pg-list__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  padding: 5px;
+  border-radius: 6px;
+  background: var(--green);
+  color: #000;
+}
+
+/* Rail behind the step numbers */
+.pg-steps::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  bottom: 40px;
+  left: 19px;
+  width: 2px;
+  background: var(--green);
+  transform-origin: top;
+}
+
+.pg-steps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.pg-steps li {
+  position: relative;
+  display: flex;
+  gap: 20px;
+}
+
+.pg-steps__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #000;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-steps h3 {
+  margin-bottom: 4px;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  font-variation-settings: var(--display);
+}
+
+.pg-quote {
+  padding: 32px 36px;
+  border-radius: 16px;
+  background: #000;
+  color: #fff;
+}
+
+.pg-quote blockquote {
+  font-size: 26px;
+  line-height: 36px;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  font-variation-settings: var(--display);
+  text-wrap: pretty;
+}
+
+.pg-quote figcaption {
+  margin-top: 18px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.pg-table {
+  overflow-x: auto;
+  border: 1px solid var(--pill-border);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.pg-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.pg-table th,
+.pg-table td {
+  padding: 16px 22px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  vertical-align: top;
+}
+
+.pg-table th {
+  background: var(--tint);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pg-table td {
+  border-top: 1px solid #e4eedc;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+/* ---------- Feature cards: short lists with a green icon tile ("features" blocks) ---------- */
+
+.pg-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.pg-features li {
+  padding: 22px 22px 24px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  background: #fff;
+}
+
+/* An odd one out at the end takes the full row */
+.pg-features li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.pg-features__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--green);
+  color: #000;
+}
+
+.pg-features__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pg-features h3 {
+  margin-top: 18px;
+  font-size: 18px;
+  line-height: 25px;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+
+.pg-features p {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 23px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Project cards: screenshot, name and what it is ("showcase" blocks) ---------- */
+
+.pg-show {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px 16px;
+}
+
+.pg-show__link {
+  display: block;
+}
+
+.pg-show__media {
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.pg-show__media .scene {
+  border-radius: 16px;
+}
+
+.pg-show__link:hover .scene__inner,
+.pg-show__link:hover .scene__shot {
+  transform: scale(1.03);
+}
+
+.pg-show__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 14px;
+}
+
+.pg-show__head strong {
+  font-size: 18px;
+  line-height: 25px;
+  font-weight: 500;
+  color: #000;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+}
+
+.pg-show__link:hover .pg-show__head strong {
+  text-decoration-color: #6aa83a;
+}
+
+.pg-show__head span {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.pg-show__body {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 23px;
+  color: rgba(0, 0, 0, 0.62);
+}
+
+@media (max-width: 640px) {
+  .pg-features,
+  .pg-show {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pg-links {
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.pg-links li {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.pg-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 4px;
+  font-size: 16px;
+  line-height: 25px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.66);
+  transition: padding 0.3s cubic-bezier(0.33, 0, 0.67, 1);
+}
+
+.pg-links strong {
+  display: block;
+  font-size: 21px;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  font-variation-settings: var(--display);
+  color: #000;
+}
+
+.pg-links svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #000;
+  color: #fff;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.pg-links a:hover {
+  padding-left: 12px;
+}
+
+.pg-links a:hover svg {
+  background: var(--green);
+  color: #000;
+}
+
+.pg-links--wide {
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.pg a:focus-visible,
+.pg-table:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
+.pg .faq {
+  padding: 56px 0 8px;
+}
+
+.pg-cta {
+  margin-top: 96px;
+}
+
+/* With no case studies above, the closing call stands alone: no divider, more room */
+.pg-cta.cs2-cta {
+  padding: 72px 0;
+}
+
+.pg-cta.cs2-cta .vids__cta {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pg-cta .vids__cta-title {
+  font-size: 40px;
+  line-height: 46px;
+}
+
+.pg-cta .vids__cta-text {
+  max-width: 520px;
+  margin-top: 10px;
+}
+
+/* The four promises under the call: fixed price, 14-day plan, ownership, if we're late */
+.pg-cta__facts {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.pg-cta__facts li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.pg-cta__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--green);
+  color: #000;
+}
+
+.pg-cta__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pg-cta__facts strong {
+  display: block;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.pg-cta__facts strong + span {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- Buttons from home page sections to the full pages ---------- */
+
+.pg-more {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.pg-process-link {
+  margin-top: 32px;
+}
+
+/* ---------- Footer columns ---------- */
+
+.footer__card {
+  gap: 48px;
+}
+
+.footer__navs {
+  display: flex;
+  gap: 56px;
+}
+
+.footer__navs .footer__nav {
+  width: auto;
+  min-width: 124px;
+  padding-top: 0;
+}
+
+.footer__navs .footer__nav li {
+  white-space: nowrap;
+}
+
+/* ---------- Menu panel (tablets and phones, where the bar's links don't fit) ---------- */
+
+.nav__toggle,
+.nav__panel {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .pg-cta__facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .nav__cta {
+    display: flex;
+    gap: 6px;
+  }
+
+  .nav__toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: var(--green);
+    cursor: pointer;
+  }
+
+  .nav__toggle span {
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: #000;
+    transition: transform 0.25s;
+  }
+
+  .nav__toggle[aria-expanded="true"] span:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  .nav__toggle[aria-expanded="true"] span:last-child {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  .nav__toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .nav__panel:not([hidden]) {
+    position: absolute;
+    z-index: 3;
+    top: 86px;
+    right: 40px;
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    max-height: calc(100dvh - 110px);
+    padding: 10px;
+    overflow-y: auto;
+    border-radius: 16px;
+    background: #000;
+    color: #fff;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+  }
+
+  .nav__panel a {
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 500;
+  }
+
+  .nav__panel a:hover,
+  .nav__panel a:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+    outline: none;
+  }
+
+  .nav__panel a[aria-current="page"] {
+    background: var(--green);
+    color: #000;
+  }
+
+  .pg-facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pg-facts > div:nth-child(3) {
+    border-left: 0;
+  }
+
+  .pg-facts > div:nth-child(n + 3) {
+    border-top: 1px solid var(--pill-border);
+  }
+
+  .pg-row {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 44px 0;
+  }
+
+  .footer__card {
+    height: auto;
+    padding-bottom: 64px;
+  }
+}
+
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .footer__card {
+    height: auto;
+    padding: 64px 48px;
+  }
+
+  .footer__navs {
+    gap: 36px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Room for the logo, Book a Call and the menu button on one line */
+  .nav__logo-img {
+    width: 132px;
+  }
+
+  .nav__cta a {
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+
+  .nav__cta a::before,
+  .nav__cta-icon {
+    display: none;
+  }
+
+  .nav__cta a:hover,
+  .nav__cta a:focus-visible {
+    color: #fff;
+  }
+
+  .nav-bar.is-dark .nav__cta a:hover,
+  .nav-bar.is-dark .nav__cta a:focus-visible {
+    color: #000;
+  }
+
+  .pg-head {
+    padding: 128px 0 48px;
+  }
+
+  .pg-head__lead {
+    font-size: 17px;
+    line-height: 26px;
+  }
+
+  .nav__panel:not([hidden]) {
+    right: 20px;
+    left: 20px;
+    width: auto;
+  }
+
+  .pg-facts > div {
+    padding: 18px 16px;
+  }
+
+  .pg-facts dd {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .pg-body {
+    padding: 20px 0 8px;
+  }
+
+  .pg-row {
+    padding: 36px 0;
+  }
+
+  .pg-row__title {
+    font-size: 25px;
+    line-height: 32px;
+  }
+
+  .pg-text,
+  .pg-list li {
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .pg-quote {
+    padding: 24px 22px;
+  }
+
+  .pg-quote blockquote {
+    font-size: 21px;
+    line-height: 30px;
+  }
+
+  .pg-cta {
+    margin-top: 64px;
+  }
+
+  .pg-cta.cs2-cta {
+    padding: 56px 0;
+  }
+
+  .pg-cta .vids__cta-title {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .pg-cta__facts {
+    grid-template-columns: 1fr;
+    margin-top: 32px;
+  }
+
+  .footer__navs {
+    flex-wrap: wrap;
+    gap: 32px;
+  }
+
+  /* Tables become one card per row, each cell with its column name */
+  .pg-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pg-table tr {
+    display: block;
+    padding: 16px 18px;
+  }
+
+  .pg-table tr + tr {
+    border-top: 1px solid var(--pill-border);
+  }
+
+  .pg-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .pg-table td + td {
+    margin-top: 10px;
+  }
+
+  .pg-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 13px;
+    line-height: 18px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-links a,
+  .nav__toggle span {
+    transition: none;
+  }
+}
+
+/* ---------- 404 (app/not-found.tsx) ---------- */
+
+.nf__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 140px;
+  text-align: center;
+}
+
+.nf__code {
+  display: flex;
+  align-items: center;
+  gap: 0.02em;
+  font-size: clamp(120px, 21vw, 280px);
+  line-height: 0.9;
+  font-weight: 500;
+  font-variation-settings: var(--display);
+}
+
+.nf__pad {
+  display: grid;
+  place-items: center;
+  width: 0.66em;
+  height: 0.74em;
+  overflow: hidden;
+  border-radius: 0.12em;
+  background: var(--green);
+}
+
+.nf__rocket {
+  width: 0.42em;
+  height: 0.42em;
+  animation: nf-launch 3.6s cubic-bezier(0.65, 0, 0.35, 1) 1.2s infinite;
+}
+
+/* Shakes on the pad, leaves through the top, comes back up from below */
+@keyframes nf-launch {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  34%,
+  42% {
+    transform: translate(-1.5%, 3%);
+  }
+  38%,
+  46% {
+    transform: translate(1.5%, 3%);
+  }
+  66% {
+    transform: translateY(-190%);
+    animation-timing-function: step-end;
+  }
+  67% {
+    transform: translateY(190%);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  92% {
+    transform: none;
+  }
+}
+
+.nf .pg-head__title {
+  margin-top: 36px;
+}
+
+.nf__home {
+  margin-top: 32px;
+}
+
+.nf__links {
+  width: 100%;
+  max-width: 760px;
+  margin-top: 72px;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .nf__inner {
+    padding-top: 124px;
+  }
+
+  .nf__links {
+    margin-top: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf__rocket {
+    animation: none;
+  }
+}
+
+/* ---------- Case studies: section labels beside the text, sized like .pg-row__title ---------- */
+
+.cs2-row > .cs2-label,
+.cs2-outcome__panel > .cs2-label {
+  gap: 12px;
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.03em;
+  font-variation-settings: var(--display);
+}
+
+.cs2-row > .cs2-label .cs2-label__icon,
+.cs2-outcome__panel > .cs2-label .cs2-label__icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.cs2-row > .cs2-label .cs2-label__icon svg,
+.cs2-outcome__panel > .cs2-label .cs2-label__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Labels that sit above a title (Web dashboard, Mobile app) stay smaller than it */
+.cs2-web .cs2-label,
+.cs2-app .cs2-label {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+@media (max-width: 640px) {
+  .cs2-row > .cs2-label,
+  .cs2-outcome__panel > .cs2-label {
+    gap: 10px;
+    font-size: 25px;
+    line-height: 32px;
+  }
+
+  .cs2-row > .cs2-label .cs2-label__icon,
+  .cs2-outcome__panel > .cs2-label .cs2-label__icon {
+    width: 24px;
+    height: 24px;
+  }
+}

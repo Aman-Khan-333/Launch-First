@@ -5,7 +5,7 @@ import { SectionHeader } from "./ui";
 
 const stats = [
   { value: "14 days", label: "To a live product" },
-  { value: "$9,000", label: "Fixed, capped price" },
+  { value: "$4k–$9k", label: "Fixed price, agreed first" },
   { value: "100%", label: "Code & IP ownership" },
   { value: "1 team", label: "Dedicated · direct access" },
 ];
@@ -53,7 +53,7 @@ const concerns = [
     title: "Burning runway",
     text: (
       <>
-        I&apos;m weighing $50–80k quotes and 2–6 month timelines while my runway burns.
+        I&apos;m weighing big agency quotes and long timelines while my runway burns.
       </>
     ),
   },

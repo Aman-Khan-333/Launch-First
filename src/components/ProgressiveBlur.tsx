@@ -1,18 +1,20 @@
 // Fixed progressive blur along the bottom of the viewport.
-// Each layer blurs twice as hard as the previous one and is masked to a band that sits
-// lower down, so the blur ramps up smoothly toward the bottom edge.
-const layers = [0.5, 1, 2, 4, 8, 16];
+// Each layer blurs harder than the previous one and is masked to a band that sits lower down, so the blur ramps
+// up toward the bottom edge. Three layers, not six: every layer is re-blurred on each frame while the page
+// scrolls, and six made scrolling stutter (Dec 2026). Three look almost the same at a fraction of the cost.
+const layers = [1, 4, 12];
+const bands = layers.length + 2;
 
 export function ProgressiveBlur() {
   return (
     <div className="progressive-blur" aria-hidden="true">
       {layers.map((blur, i) => {
-        // Band i fades in over [i, i+1] eighths and stays solid until the band end (i+3 eighths).
-        const start = (i / 8) * 100;
-        const solid = ((i + 1) / 8) * 100;
-        const end = Math.min(100, ((i + 3) / 8) * 100);
+        // Band i fades in over [i, i+1] fifths and stays solid until the band end (i+3 fifths).
+        const start = (i / bands) * 100;
+        const solid = ((i + 1) / bands) * 100;
+        const end = Math.min(100, ((i + 3) / bands) * 100);
         const mask = `linear-gradient(to bottom, transparent ${start}%, #000 ${solid}%, #000 ${end}%, ${
-          end < 100 ? `transparent ${Math.min(100, end + 12.5)}%` : "#000 100%"
+          end < 100 ? `transparent ${Math.min(100, end + 100 / bands)}%` : "#000 100%"
         })`;
         return (
           <div

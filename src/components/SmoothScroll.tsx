@@ -1,6 +1,6 @@
 "use client";
 
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -15,9 +15,26 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Phones and tablets scroll natively by touch anyway (Lenis only eases the wheel), so don't load it there:
+    // less JavaScript and no animation frame running on every frame. In-page links glide with CSS instead
+    // (scroll-behavior in globals.css).
+    if (!window.matchMedia("(any-pointer: fine)").matches) return;
 
-    const lenis = new Lenis({
-      duration: 1.2,
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    import("lenis").then(({ default: LenisClass }) => {
+      if (cancelled) return;
+      cleanup = start(LenisClass);
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
+
+  function start(LenisClass: typeof Lenis) {
+    const lenis = new LenisClass({
+      duration: 0.8, // 1.2 felt like the page lagged behind the wheel
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // expo-out
       smoothWheel: true,
       autoRaf: true,
@@ -56,7 +73,7 @@ export function SmoothScroll() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }
 
   // After moving to another page, start at its top, or at the linked section (e.g. /#pricing).
   const firstRender = useRef(true);

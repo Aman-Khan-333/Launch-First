@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { HeroGlow } from "@/components/HeroGlow";
+import { pageMeta } from "@/lib/meta";
 import { CaseList } from "@/components/CaseList";
 import { Footer } from "@/components/Footer";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Nav } from "@/components/Nav";
 import { MeetCallButton } from "@/components/ui";
 import { cases } from "@/data/cases";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Case Studies — Launch First",
   description: "Web platforms, mobile apps and AI products we've shipped for founders, each one built, owned and live.",
-};
+  path: "/case-studies",
+});
 
 export default function CaseStudiesPage() {
   const mobile = cases.filter((c) => c.kind.includes("mobile")).length;
@@ -19,7 +22,15 @@ export default function CaseStudiesPage() {
       <main>
         {/* Same green glow as the home page hero, top right */}
         <div className="cs-top">
-          <Image className="hero__glow" src="/images/hero-corner-glow.webp" alt="" width={1200} height={1010} sizes="1000px" priority unoptimized />
+          <HeroGlow />
+          <div className="cs2-crumbs container">
+            <Breadcrumbs
+              trail={[
+                { name: "Home", path: "/" },
+                { name: "Case studies", path: "/case-studies" },
+              ]}
+            />
+          </div>
           <header className="cs2-intro container">
             <h1 className="cs2-intro__title">
               Case
@@ -45,13 +56,13 @@ export default function CaseStudiesPage() {
           <div className="vids__cta container">
             <div>
               <h2 className="vids__cta-title">Your product could be next</h2>
-              <p className="vids__cta-text">A working product live in 14 days, at a fixed price of $9,000 only.</p>
+              <p className="vids__cta-text">A working product live in 14 days, at a fixed price of $4,000 to $9,000.</p>
             </div>
             <MeetCallButton />
           </div>
         </section>
       </main>
-      <Footer base="/" />
+      <Footer />
     </>
   );
 }
