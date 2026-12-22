@@ -13,7 +13,7 @@ const INDUSTRY = {
   booking: "/industries/booking-apps",
   fintech: "/industries#fintech",
   proptech: "/industries#proptech",
-  wellness: "/industries#wellness",
+  wellness: "/industries/health-and-fitness-apps",
   recruitment: "/industries#recruitment",
 };
 

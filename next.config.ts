@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
       ["/industries/fintech", "/industries#fintech"],
       ["/industries/home-services", "/industries#home-services"],
       ["/industries/proptech", "/industries#proptech"],
-      ["/industries/wellness", "/industries#wellness"],
+      ["/industries/wellness", "/industries/health-and-fitness-apps"],
       ["/industries/recruitment", "/industries#recruitment"],
       ["/compare/agency", "/compare#agency"],
       ["/compare/freelancer", "/compare#freelancer"],

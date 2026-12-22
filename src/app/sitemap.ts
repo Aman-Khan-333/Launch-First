@@ -7,7 +7,7 @@ import { facts } from "@/lib/site-facts";
 // - guides use their own "Updated" date (content/guides.ts)
 // - the legal pages use the "Last updated" date shown on them
 // - every other page was rewritten in the December 2026 restructure; move SITE_UPDATED forward when pages change
-const SITE_UPDATED = "2026-12-21";
+const SITE_UPDATED = "2026-12-22";
 const LEGAL_UPDATED = "2026-11-25";
 
 export default function sitemap(): MetadataRoute.Sitemap {

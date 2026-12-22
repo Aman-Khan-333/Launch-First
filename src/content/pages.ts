@@ -215,6 +215,7 @@ const services: ContentPage[] = [
         items: [
           "A web platform with user accounts and a dashboard",
           "A [booking app](/industries/booking-apps) or a simple marketplace",
+          "A [fitness or health app](/industries/health-and-fitness-apps) with tracking and subscriptions",
           "A mobile app for iOS and Android",
           "An AI tool that uses models such as GPT or Claude",
         ],
@@ -599,12 +600,14 @@ const services: ContentPage[] = [
 
 const industries: ContentPage[] = [
   {
-    // One page for every industry except booking apps, which has searches of its own. The old industry pages
-    // (/industries/fintech and the rest) redirect to their section here (next.config.ts).
+    // One page for every industry except booking apps and health and fitness, which have searches of their own.
+    // The old industry pages (/industries/fintech and the rest) redirect to their section here (next.config.ts).
+    // Section names follow the searches (Semrush, 22 Dec 2026): fintech app development ~880/mo in the US,
+    // real estate app development company ~480, home services app development ~110.
     path: "/industries",
     name: "Industries",
-    metaTitle: "Industries We Build For | Launch First",
-    metaDescription: "Fintech, home services, property, wellness and recruitment apps, plus booking apps, with real projects behind each one. Fixed price.",
+    metaTitle: "Fintech and Real Estate App Development | Launch First",
+    metaDescription: "Fintech, real estate, home services and recruitment app development, plus health, fitness and booking apps. Real projects behind each one. Fixed price.",
     pill: "Industries",
     h1: "We've built for businesses like yours.",
     lead: "We only list an industry here when there's a real project behind it. Each section shows what we've built, what a first version can include, and what to check before you build.",
@@ -613,14 +616,17 @@ const industries: ContentPage[] = [
       {
         kind: "links",
         id: "booking-apps",
-        label: "Booking apps",
-        items: [{ title: "Booking app development", href: "/industries/booking-apps", body: "Fade and Fresh Pass: booking for barbers, salons, spas and local services." }],
+        label: "Booking, health and fitness apps",
+        items: [
+          { title: "Booking app development", href: "/industries/booking-apps", body: "Fade and Fresh Pass: booking for barbers, salons, spas and local services." },
+          { title: "Fitness and health app development", href: "/industries/health-and-fitness-apps", body: "Kynos, Championship Life AI, Food Prediction App and Eye-Detect: wellness, coaching and health apps." },
+        ],
       },
       {
         kind: "list",
         id: "fintech",
-        label: "Fintech",
-        intro: "We build finance apps, dashboards and trading tools at a fixed price. We're also clear about what can be ready quickly and what can't.",
+        label: "Fintech app development",
+        intro: "We build fintech apps: personal finance apps, dashboards and trading tools, at a fixed price. We're also clear about what can be ready quickly and what can't.",
         items: [
           "**[OYF](/case-studies/oyf):** a personal finance app with loan tracking, savings cards, bills and goals",
           "**[GovBeacon](/case-studies/govbeacon):** a trading platform with real-time charts, order book depth and portfolio analytics",
@@ -640,7 +646,7 @@ const industries: ContentPage[] = [
       {
         kind: "list",
         id: "home-services",
-        label: "Home services",
+        label: "Home services app development",
         intro: "We build booking and payment apps for cleaning, repairs, plumbing and other home services businesses. Customers book and pay, and your team sees every job in one place. A first version can include:",
         items: [
           "Online booking and quote requests",
@@ -660,8 +666,8 @@ const industries: ContentPage[] = [
       {
         kind: "list",
         id: "proptech",
-        label: "PropTech",
-        intro: "We build portals, inspection tools and reporting platforms for property and mortgage businesses, at a fixed price.",
+        label: "Real estate app development",
+        intro: "We build real estate and property apps: portals, inspection tools and reporting platforms for property and mortgage businesses, at a fixed price.",
         items: [
           "**[Data Capture](/case-studies/data-capture):** a platform for property studies. Teams record each component, review its condition and remaining life, and report on cost across sites.",
           "**A mortgage lending portal** for members and their customers",
@@ -674,24 +680,6 @@ const industries: ContentPage[] = [
         label: "What a mortgage lender said",
         quote: "What your team does is they listen to the customer's needs, and then they build it out to the customer's needs.",
         by: "Mortgage lender, member and customer portal",
-      },
-      {
-        kind: "list",
-        id: "wellness",
-        label: "Wellness and health",
-        intro: "We build check-in, coaching and tracking products, with real progress tracking behind them.",
-        items: [
-          "**[Kynos](/case-studies/kynos):** daily mental wellness check-ins, practices and guided journeys",
-          "**[Championship Life AI](/case-studies/championship-life):** guided personal growth with an AI companion",
-          "**[Food Prediction App](/case-studies/food-prediction-app):** photograph a meal and get its glycaemic load",
-          "A first version can include daily check-ins and reminders, content or guided programs, streaks and progress tracking, an AI companion with clear limits, and subscriptions",
-          "Built as a [mobile app](/services/mobile-app-mvp), often with an [AI feature](/services/ai-mvp)",
-        ],
-      },
-      {
-        kind: "text",
-        label: "Before you build a health app",
-        paras: ["If your app diagnoses, treats or stores medical records, get legal and clinical advice before you build. Those rules affect what can launch, and when."],
       },
       {
         kind: "list",
@@ -711,7 +699,7 @@ const industries: ContentPage[] = [
         paras: ["We've also built for cybersecurity, insurance, social care, group travel, landscape design and gaming. See all [case studies](/case-studies), or ask us on a free scope call."],
       },
     ],
-    cases: ["oyf", "data-capture", "kynos", "prime-roster", "govbeacon", "championship-life"],
+    cases: ["oyf", "govbeacon", "data-capture", "prime-roster"],
     faqs: [
       { q: "Can a fintech app connect to bank accounts?", a: "It can be built to use a bank data provider. Live access depends on that provider's approval." },
       {
@@ -724,8 +712,7 @@ const industries: ContentPage[] = [
       { q: "Can I get a home services app for under $10,000?", a: `Yes. Our standard build costs ${PRICE}, depending on the features.` },
       { q: "Can property inspectors use it on site?", a: "Yes. It can be built to work on a phone or tablet. Tell us if inspectors need it without a connection, because that affects the scope." },
       { q: "Can it connect to our existing property software?", a: "Often, if that software offers a way to connect. We check this before fixing the price." },
-      { q: "Do you build HIPAA-compliant apps?", a: "Tell us before the scope call if you'll handle patient data. Compliance covers your whole business as well as the software, so it needs a qualified adviser and a separate plan." },
-      { q: "Can a wellness app include an AI coach?", a: "Yes. Championship Life AI and SafetyNexus both include one. We agree with you what it must never say or do." },
+      { q: "How much does real estate app development cost?", a: `Our standard build costs ${PRICE}. The price depends on the features, such as owner portals, inspections and reports, and is fixed before any code is written.` },
       { q: "Can recruitment software read CVs automatically?", a: "Yes, AI can pull details out of CVs. A person should still make the hiring decision, and some places have rules about using AI in hiring." },
       { q: "Can we import our current candidates?", a: "Usually, from a spreadsheet or export. Send us a sample so we can include it in the price." },
     ],
@@ -770,6 +757,101 @@ const industries: ContentPage[] = [
       { q: "Can it work on iPhone, Android and web?", a: "Yes. Fade and Fresh Pass both have a mobile app and a web side." },
       { q: "Can customers pay in the app?", a: "Yes, if payments are part of the agreed scope." },
       { q: "How much does a booking app cost?", a: `Our standard build costs ${PRICE}. Your exact price depends on the features and is fixed before any code is written.` },
+    ],
+  },
+  {
+    // Its own page because the searches are real (Semrush, US, 22 Dec 2026): healthcare app development ~4,400/mo
+    // (KD 30), fitness app development company ~1,000 (KD 14), fitness app development ~880 (KD 9), mental health
+    // app development ~320 (KD 20). Fitness leads: it is the easiest to rank for. /industries/wellness redirects here.
+    // We haven't shipped a workout tracker, so the fitness section says so and points to the parts we have built.
+    path: "/industries/health-and-fitness-apps",
+    name: "Health and fitness apps",
+    metaTitle: "Fitness and Health App Development Company | Launch First",
+    metaDescription: "Fitness, mental health and healthcare app development at a fixed price. We've built four health and wellness apps, from daily check-ins to AI meal scans.",
+    pill: "Health and fitness apps",
+    h1: "Fitness and health app development, at a fixed price.",
+    lead: "We've built four health and wellness products: a mental wellness app, an AI coaching platform, a meal scanner for people with diabetes and an eye screening aid. Here's what we've built, what a first version can include, and what to check before you build.",
+    facts: true,
+    blocks: [
+      {
+        kind: "showcase",
+        label: "What we've built",
+        items: [
+          { slug: "kynos", body: "A mental wellness app with daily check-ins, guided journeys, streaks and a Pro upgrade." },
+          { slug: "championship-life", body: "Personal growth with an AI companion, XP levels, streaks, badges and live coaching." },
+          { slug: "food-prediction-app", body: "Photograph a meal and get its glycaemic load in about four seconds, even offline." },
+          { slug: "eye-detect", body: "A screening aid that reads one photo of an eye and says whether to get tested." },
+        ],
+      },
+      {
+        kind: "list",
+        id: "fitness",
+        label: "Fitness app development",
+        intro: "Workout, coaching and habit apps are built from the same parts as the products above: programs, streaks, progress and subscriptions. We haven't built a workout tracker yet, so we'll show you which parts we have built before. A first version can include:",
+        items: [
+          "Workout plans or programs, and logging each session",
+          "Progress charts, streaks, badges and reminders, as in [Championship Life AI](/case-studies/championship-life)",
+          "Live or recorded coaching sessions and a content library",
+          "Subscriptions and a paid upgrade, as in [Kynos](/case-studies/kynos)",
+          "Data from Apple Health or Google Fit, if it's in the agreed scope",
+          "Built as a [mobile app](/services/mobile-app-mvp), with a web dashboard for coaches or gym staff if you need one",
+        ],
+      },
+      {
+        kind: "list",
+        id: "mental-health",
+        label: "Mental health app development",
+        intro: "[Kynos](/case-studies/kynos) is a mental wellness app people come back to every day. A first version can include:",
+        items: [
+          "A daily check-in that suggests practices based on how the person feels",
+          "Guided practices and multi-day journeys, with progress tracking",
+          "A private journal and saved items",
+          "An AI companion with clear limits, like Charlie in [Championship Life AI](/case-studies/championship-life)",
+          "Clear wording on what the app isn't, such as therapy or crisis care, with links to crisis help",
+        ],
+      },
+      {
+        kind: "list",
+        id: "healthcare",
+        label: "Healthcare app development",
+        intro: "[Food Prediction App](/case-studies/food-prediction-app) and [Eye-Detect](/case-studies/eye-detect) are health tools that run AI on the phone. A first version can include:",
+        items: [
+          "AI that reads a photo and runs on the phone, so it works without a connection",
+          "Results that show their evidence and say what they don't mean",
+          "History, and sharing results with a doctor",
+          "An admin area for reference data and reports",
+          "Built as a [mobile app](/services/mobile-app-mvp) with an [AI feature](/services/ai-mvp)",
+        ],
+      },
+      {
+        kind: "table",
+        label: "What's realistic in a first version",
+        head: ["Can be in a first version", "Usually takes longer"],
+        rows: [
+          ["Tracking, programs, reminders and subscriptions", "Medical device approval, such as FDA clearance or a UKCA or CE mark"],
+          ["AI features with clear limits", "HIPAA compliance across your whole business"],
+          ["A working app for a small group of users", "Connecting to hospital or clinic record systems"],
+        ],
+      },
+      {
+        kind: "text",
+        label: "Before you build",
+        paras: [
+          "If your app diagnoses, treats or stores medical records, get legal and clinical advice before you build. Those rules affect what can launch, and when.",
+          "If you only need class booking or a content library for one gym or clinic, an existing tool is probably cheaper. A custom app makes sense when the app is your product. See [other industries we build for](/industries).",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "How much does it cost to build a fitness app?", a: `Our standard build costs ${PRICE}. Your exact price depends on the features and is fixed before any code is written.` },
+      {
+        q: "Have you built a fitness app before?",
+        a: "Not a workout tracker yet. We've built the parts one needs: programs, streaks, XP levels and live coaching in Championship Life AI, and daily check-ins, journeys and a paid upgrade in Kynos.",
+      },
+      { q: "Can you build a mental health app?", a: "Yes. We built Kynos, a mental wellness app with daily check-ins, guided practices, multi-day journeys and progress tracking." },
+      { q: "Can the app use data from Apple Health, Google Fit or a wearable?", a: "Usually, yes. Tell us which devices and data you need, because it affects the scope and the price." },
+      { q: "Do you build HIPAA-compliant apps?", a: "Tell us before the scope call if you'll handle patient data. Compliance covers your whole business as well as the software, so it needs a qualified adviser and a separate plan." },
+      { q: "Can a wellness app include an AI coach?", a: "Yes. Championship Life AI and SafetyNexus both include one. We agree with you what it must never say or do." },
     ],
   },
 ];
@@ -1117,6 +1199,7 @@ const guideLinks: Record<string, string[]> = {
   "/compare": ["/guides/mvp-vs-prototype-vs-poc", "/guides/mvp-development-cost"],
   "/industries": ["/guides/mvp-examples", "/guides/app-development-cost"],
   "/industries/booking-apps": ["/guides/app-development-cost", "/guides/mvp-examples"],
+  "/industries/health-and-fitness-apps": ["/guides/app-development-cost", "/guides/mvp-examples"],
   "/services": ["/guides/what-is-an-mvp", "/guides/mvp-development-cost", "/guides/how-to-build-an-mvp"],
   "/services/mvp-development": ["/guides/what-is-an-mvp", "/guides/mvp-development-cost", "/guides/how-to-build-an-mvp"],
   "/services/mobile-app-mvp": ["/guides/app-development-cost", "/guides/mvp-examples", "/guides/mvp-scope-template"],
