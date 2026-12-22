@@ -66,7 +66,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="footer__bottom">
-        <p>© 2026 LaunchFirst. All rights reserved. Not affiliated with LaunchFirst Group.</p>
+        <p>© 2026 Launch First. All rights reserved.</p>
         <nav className="footer__legal" aria-label="Legal">
           <Link href="/privacy">Privacy Policy</Link>
           <Link href="/terms">Terms of Service</Link>
