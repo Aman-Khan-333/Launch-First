@@ -7,9 +7,9 @@ const columns = [
     title: "Services",
     links: [
       { label: "MVP development", href: "/services/mvp-development" },
-      { label: "AI products", href: "/services/ai-mvp" },
-      { label: "Mobile apps", href: "/services/mobile-app-mvp" },
-      { label: "Web apps and SaaS", href: "/services/web-app-mvp" },
+      { label: "AI products", href: "/services/ai-mvp-development" },
+      { label: "Mobile apps", href: "/services/mvp-app-development" },
+      { label: "Web apps and SaaS", href: "/services/saas-mvp-development" },
       { label: "Finish my app", href: "/services/finish-my-app" },
     ],
   },
@@ -18,14 +18,14 @@ const columns = [
     links: [
       { label: "Case studies", href: "/case-studies" },
       { label: "Pricing", href: "/pricing" },
-      { label: "How it works", href: "/how-it-works" },
+      { label: "How it works", href: "/process" },
       { label: "About", href: "/about" },
     ],
   },
   {
     title: "Learn",
     links: [
-      { label: "Guides", href: "/guides" },
+      { label: "Blog", href: "/blog" },
       { label: "Industries", href: "/industries" },
       { label: "Compare options", href: "/compare" },
       { label: "FAQ", href: "/faq" },

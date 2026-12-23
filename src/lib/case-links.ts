@@ -4,14 +4,14 @@
 type PageLink = { label: string; href: string };
 
 const SERVICE = {
-  mobile: { label: "Mobile app MVP development", href: "/services/mobile-app-mvp" },
-  web: { label: "SaaS and web app MVP development", href: "/services/web-app-mvp" },
-  ai: { label: "AI MVP development", href: "/services/ai-mvp" },
+  mobile: { label: "Mobile app MVP development", href: "/services/mvp-app-development" },
+  web: { label: "SaaS and web app MVP development", href: "/services/saas-mvp-development" },
+  ai: { label: "AI MVP development", href: "/services/ai-mvp-development" },
 } satisfies Record<string, PageLink>;
 
 const INDUSTRY = {
   booking: "/industries/booking-apps",
-  fintech: "/industries#fintech",
+  fintech: "/industries/fintech-mvp",
   proptech: "/industries#proptech",
   wellness: "/industries/health-and-fitness-apps",
   recruitment: "/industries#recruitment",
@@ -30,7 +30,7 @@ const links: Record<string, { service: PageLink; industry?: string }> = {
   "data-capture": { service: SERVICE.web, industry: INDUSTRY.proptech },
   "prime-roster": { service: SERVICE.web, industry: INDUSTRY.recruitment },
   govbeacon: { service: SERVICE.web, industry: INDUSTRY.fintech },
-  "beneficiary-platform": { service: SERVICE.web },
+  "beneficiary-platform": { service: SERVICE.web, industry: INDUSTRY.fintech },
   flightpath: { service: SERVICE.web },
   "imacitizen-theorist": { service: SERVICE.web },
   safetynexus: { service: SERVICE.ai },

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getContentPage } from "@/content/pages";
 import { textPaths } from "@/lib/ai-text";
-import { facts } from "@/lib/site-facts";
+import { pageUrl } from "@/lib/site-facts";
 
 // lastmod tells search engines when a page last really changed, so keep these dates honest:
 // - guides use their own "Updated" date (content/guides.ts)
@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = textPaths.map((p) => ({ path: p, date: getContentPage(p)?.updated ?? SITE_UPDATED }));
   const legal = ["/terms", "/privacy"].map((p) => ({ path: p, date: LEGAL_UPDATED }));
   return [...pages, ...legal].map(({ path, date }) => ({
-    url: facts.url + (path === "/" ? "" : path),
+    url: pageUrl(path),
     lastModified: date,
   }));
 }

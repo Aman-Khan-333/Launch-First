@@ -1044,3 +1044,2385 @@
     height: 24px;
   }
 }
+
+/* ---------- Service page template (components/ServicePage.tsx) ----------
+   Centred sections with a pill and a heading, like the home page, in place of the heading-on-the-left rows. */
+
+.svc-sec {
+  padding-top: 112px;
+}
+
+.svc-sec__title {
+  max-width: 900px;
+  text-wrap: balance;
+}
+
+.svc-sec__lead {
+  --leadfit: off;
+  max-width: 680px;
+}
+
+.svc-sec__lead a {
+  color: #000;
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 0, 0, 0.3);
+  text-underline-offset: 3px;
+}
+
+.svc-sec__body {
+  margin-top: 48px;
+}
+
+/* Products: three across */
+.svc-work .pg-show {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px 20px;
+}
+
+/* Who it's for: the home page's concern cards, three across, on its dashed grid */
+.svc-who {
+  position: relative;
+  isolation: isolate;
+}
+
+.svc-who .concerns__bg {
+  inset: 120px -40px -40px;
+}
+
+.svc-who__grid.concerns__grid {
+  grid-template-columns: repeat(var(--n, 3), 1fr);
+  gap: 14px;
+  margin-top: 0;
+}
+
+.svc-who .concern {
+  min-height: 232px;
+  padding: 26px 26px 30px;
+}
+
+.svc-who .concern__title {
+  font-size: 21px;
+  line-height: 28px;
+}
+
+.svc-who .concern__text a {
+  color: #000;
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 0, 0, 0.3);
+  text-underline-offset: 3px;
+}
+
+/* Linked cards: the whole card is the link, with an arrow in the corner */
+.pg-features li:has(.pg-features__link) {
+  padding: 0;
+}
+
+.pg-features__link {
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 28px 28px 30px;
+  border-radius: 16px;
+  transition: background-color 0.2s;
+}
+
+.pg-features__link:hover {
+  background: var(--tint);
+}
+
+.pg-features__go {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #000;
+  color: #fff;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.pg-features__link:hover .pg-features__go {
+  background: var(--green);
+  color: #000;
+}
+
+.svc-process {
+  margin-top: 112px;
+}
+
+/* Pricing tucks under the process section as on the home page; the comparison below brings its own space */
+.svc-pricing .pricing {
+  padding-bottom: 0;
+}
+
+/* Late guarantee, on the dark side of the card under the range */
+.price-card__guarantee {
+  display: flex;
+  gap: 12px;
+  max-width: 470px;
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.price-card__guarantee svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--green);
+}
+
+/* What moves the price, under the card */
+.svc-moves {
+  position: relative;
+  z-index: 1;
+  width: min(1120px, calc(100% - 80px));
+  margin: 56px auto 0;
+}
+
+.svc-moves__title {
+  margin-bottom: 8px;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  font-variation-settings: var(--display);
+}
+
+/* One scale per factor: label, the less-work end, a track like the card's range bar, the more-work end */
+.svc-scale {
+  margin-top: 18px;
+  padding: 8px 28px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.svc-scale__head,
+.svc-scale__row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 150px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 22px;
+}
+
+.svc-scale__head {
+  padding: 14px 0 12px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.svc-scale__row {
+  padding: 18px 0;
+  border-top: 1px dashed rgba(0, 0, 0, 0.14);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--text-80);
+}
+
+.svc-scale__label {
+  font-weight: 600;
+  color: #000;
+}
+
+.svc-scale__less {
+  text-align: right;
+}
+
+/* Pale dot to lime dot, on a bar that fills towards the more-work end */
+.svc-scale__track {
+  position: relative;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #d9ecce, var(--green));
+}
+
+.svc-scale__track::before,
+.svc-scale__track::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.svc-scale__track::before {
+  left: -2px;
+  border: 2px solid #d9ecce;
+  background: #fff;
+}
+
+.svc-scale__track::after {
+  right: -2px;
+  border: 3px solid #000;
+  background: var(--green);
+}
+
+/* Ways to get an MVP built: the home page comparison's look (white table with an outside stroke, on the dashed
+   grid with two green glows), with a column per option. Rows line up across the columns with subgrid. */
+.svc-vs {
+  position: relative;
+  isolation: isolate;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+.svc-vs::before {
+  content: "";
+  position: absolute;
+  inset: -80px -200px;
+  z-index: -2;
+  background: var(--grid-dashed) center / 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+  pointer-events: none;
+}
+
+.svc-vs__glow {
+  position: absolute;
+  z-index: -1;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: var(--green);
+  filter: blur(160px);
+  pointer-events: none;
+}
+
+.svc-vs__glow--tl {
+  top: 10px;
+  left: 10px;
+}
+
+.svc-vs__glow--br {
+  right: 10px;
+  bottom: 10px;
+}
+
+.svc-vs__table {
+  display: grid;
+  grid-template-columns: 170px repeat(var(--cols, 4), minmax(0, 1fr));
+  grid-template-rows: auto repeat(3, auto);
+  column-gap: 14px;
+  padding: 20px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 0 0 16px rgba(0, 0, 0, 0.04);
+}
+
+.svc-vs__labels,
+.svc-vs__col {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+}
+
+.svc-vs__labels span {
+  position: relative;
+  padding: 22px 0 0 28px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.svc-vs__labels span:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 31px;
+  left: 14px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #000;
+}
+
+/* Column: grey frame (black for ours) holding one white panel made of the three cells */
+.svc-vs__col {
+  padding: 0 8px 8px;
+  border-radius: 16px;
+  background: #ebebeb;
+}
+
+.svc-vs__col--us {
+  background: #000;
+}
+
+.svc-vs__head {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  padding: 8px;
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  font-variation-settings: var(--display);
+  text-align: center;
+}
+
+.svc-vs__head img {
+  width: 140px;
+  height: auto;
+}
+
+.svc-vs__head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #000;
+}
+
+.svc-vs__head a svg {
+  width: 22px;
+  height: 22px;
+  padding: 5px;
+  border-radius: 5px;
+  background: #000;
+  color: #fff;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.svc-vs__head a:hover svg {
+  background: var(--green);
+  color: #000;
+}
+
+.svc-vs__cell {
+  display: flex;
+  gap: 12px;
+  padding: 22px 18px 0 20px;
+  background: #fff;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--text-80);
+}
+
+.svc-vs__head + .svc-vs__cell {
+  border-radius: 12px 12px 0 0;
+}
+
+.svc-vs__cell:last-child {
+  padding-bottom: 24px;
+  border-radius: 0 0 12px 12px;
+}
+
+.svc-vs__col--us .svc-vs__cell {
+  color: #000;
+}
+
+.svc-vs__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #000;
+}
+
+.svc-vs__dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e4e4e4;
+  box-shadow: inset 0 0 0 7.5px #fff;
+}
+
+/* Tablets and phones: each option is a card, with its labels inline */
+@media (max-width: 1100px) {
+  .svc-vs__table {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none !important; /* beats the row count set inline in TemplateParts.tsx */
+    gap: 14px;
+  }
+
+  .svc-vs__labels {
+    display: none;
+  }
+
+  .svc-vs__col {
+    display: flex;
+    flex-direction: column;
+    grid-row: auto !important;
+  }
+
+  .svc-vs__cell {
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .svc-vs__cell::before {
+    content: attr(data-label);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.5);
+  }
+
+  .svc-vs__icon,
+  .svc-vs__dot {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .svc-vs__table {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    box-shadow: 0 0 0 10px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.svc-vids {
+  margin-top: 112px;
+}
+
+/* One founder only: a single card in the middle */
+.svc-vids .vids__grid:has(> li:only-child) {
+  grid-template-columns: minmax(0, 440px);
+  justify-content: center;
+}
+
+/* Pages without a price card: the related links sit after the process */
+.svc-related-row {
+  margin-top: 56px;
+}
+
+.v-card__role {
+  display: block;
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  opacity: 0.6;
+}
+
+.svc .faq {
+  padding-top: 112px;
+}
+
+/* Guides to read before the call, under the price table */
+.svc-reads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.svc-work .svc-reads {
+  margin-top: 44px;
+}
+
+.svc-reads__label {
+  margin-right: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.svc-reads__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--pill-border);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: #000;
+  transition: background-color 0.2s;
+}
+
+.svc-reads__link svg {
+  width: 24px;
+  height: 24px;
+  padding: 6px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.svc-reads__link:hover {
+  background: var(--pill-bg);
+}
+
+.svc-reads__link:hover svg {
+  background: var(--green);
+  color: #000;
+}
+
+@media (max-width: 1100px) {
+  .svc-work .pg-show,
+  .svc-who__grid.concerns__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+@media (max-width: 640px) {
+  .svc-sec,
+  .svc .faq {
+    padding-top: 80px;
+  }
+
+  .svc-process,
+  .svc-vids {
+    margin-top: 80px;
+  }
+
+  .svc-work .pg-show,
+  .svc-who__grid.concerns__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .svc-moves {
+    width: calc(100% - 40px);
+  }
+
+  .svc-scale {
+    padding: 4px 18px;
+  }
+
+  .svc-scale__head {
+    display: none;
+  }
+
+  .svc-scale__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 10px;
+  }
+
+  .svc-scale__label {
+    grid-column: 1 / -1;
+  }
+
+  .svc-scale__less {
+    text-align: left;
+  }
+
+  .svc-scale__more {
+    text-align: right;
+  }
+
+  .svc-scale__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+.svc-vs__cell a {
+  color: #000;
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 0, 0, 0.3);
+  text-underline-offset: 3px;
+}
+
+/* Title-only cards (no text under them) don't need the full card height */
+.svc-who .concern:not(:has(.concern__text)) {
+  min-height: 0;
+}
+
+/* All 7 founders: center a lone last card instead of leaving it on the left */
+@media (min-width: 1101px) {
+  .svc-vids .vids__grid > li:last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
+}
+
+/* ---------- Dark fact strip (service template): the closing box's look, at the top ---------- */
+.pg-facts--dark {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+
+.pg-facts--dark::before {
+  content: "";
+  position: absolute;
+  inset: auto auto -120px -80px;
+  width: 420px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(151, 252, 87, 0.22), transparent);
+  pointer-events: none;
+}
+
+.pg-facts--dark > div {
+  position: relative;
+}
+
+.pg-facts--dark > div + div {
+  border-left-color: rgba(255, 255, 255, 0.1);
+}
+
+.pg-facts--dark dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.pg-facts--dark dt::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.pg-facts--dark dd span {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- Hub: the services as a numbered list ---------- */
+.svc-menu {
+  border-top: 1px solid var(--pill-border);
+}
+
+.svc-menu li {
+  border-bottom: 1px solid var(--pill-border);
+}
+
+.svc-menu__link {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1.1fr) minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 32px;
+  padding: 34px 8px;
+  color: #000;
+  transition: background 0.2s ease, padding 0.2s ease;
+}
+
+.svc-menu__link:hover {
+  padding-left: 24px;
+  padding-right: 24px;
+  border-radius: 16px;
+  background: var(--tint);
+}
+
+.svc-menu__n {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.svc-menu__name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.svc-menu__note {
+  padding: 4px 10px;
+  border: 1px solid var(--pill-border);
+  border-radius: 999px;
+  background: var(--pill-bg);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.svc-menu__name strong {
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  font-variation-settings: var(--display);
+}
+
+.svc-menu__body {
+  font-size: 16px;
+  line-height: 25px;
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.svc-menu__go {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.svc-menu__go svg {
+  width: 20px;
+  height: 20px;
+}
+
+.svc-menu__link:hover .svc-menu__go {
+  background: var(--green);
+  color: #000;
+}
+
+@media (max-width: 1100px) {
+  .svc-menu__link {
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    gap: 12px 20px;
+  }
+
+  .svc-menu__body {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .svc-menu__go {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (max-width: 640px) {
+  .svc-menu__link {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    padding: 26px 0;
+  }
+
+  .svc-menu__link:hover {
+    padding-left: 0;
+    padding-right: 0;
+    background: none;
+  }
+
+  .svc-menu__n {
+    display: none;
+  }
+
+  .svc-menu__name strong {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .svc-menu__body {
+    grid-column: 1;
+  }
+
+  .svc-menu__go {
+    grid-column: 2;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------- Guide template ---------- */
+
+.gd-byline span {
+  margin: 0 8px;
+}
+
+/* Key takeaways: a black card under the hero, with the page's sections as chips */
+.gd-take {
+  position: relative;
+  z-index: 1;
+  margin-top: 56px;
+}
+
+.gd-take__card {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 36px 40px;
+  border-radius: 24px;
+  background: #000;
+  color: #fff;
+}
+
+.gd-take__list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.gd-take__list li {
+  display: flex;
+  gap: 14px;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.gd-take__list svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  padding: 5px;
+  border-radius: 6px;
+  background: var(--green);
+  color: #000;
+}
+
+.gd-take__list a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: var(--green);
+  text-underline-offset: 3px;
+}
+
+.gd-take__toc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.gd-take__toc span {
+  margin-right: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.gd-take__toc a {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.gd-take__toc a:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+/* Sections get room under the sticky header when reached from the chips */
+.gd [id] {
+  scroll-margin-top: 96px;
+}
+
+.gd-process {
+  margin-top: 112px;
+}
+
+.gd-process .process__lead:empty {
+  display: none;
+}
+
+/* Number in the green tile, for point cards without an icon */
+.concern__icon.tpl-num {
+  font-size: 15px;
+  font-weight: 700;
+  color: #000;
+}
+
+/* Copy button under the template cards */
+.gd-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 32px;
+  font-size: 15px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.tpl-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 22px 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tpl-copy__icon {
+  width: 36px;
+  height: 36px;
+  padding: 9px;
+  border-radius: 7px;
+  background: var(--green);
+  color: #000;
+}
+
+.tpl-copy:hover {
+  background: #1a1f16;
+}
+
+/* Reading sections: one centered column */
+.gd-col {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.gd-read--list .pg-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px 28px;
+}
+
+.gd-read--table .gd-col,
+.gd-read--table .svc-sec__body {
+  max-width: 980px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.gd-read--table .pg-table {
+  border-color: rgba(0, 0, 0, 0.1);
+  border-radius: 20px;
+}
+
+.gd-read--table .pg-table th {
+  background: #000;
+  color: #fff;
+}
+
+.gd-read--table .pg-table tr + tr td {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.gd-scale .svc-scale {
+  max-width: 920px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Proof: one or two cards, centered */
+.gd-proof .pg-show,
+.ind-sec .pg-show:has(> :nth-child(2):last-child),
+.ind-sec .pg-show:has(> :only-child) {
+  grid-template-columns: repeat(2, minmax(0, 440px));
+  justify-content: center;
+}
+
+.gd-proof .pg-show:has(> :only-child),
+.ind-sec .pg-show:has(> :only-child) {
+  grid-template-columns: minmax(0, 560px);
+}
+
+.gd-pricing {
+  margin-top: 0;
+}
+
+.gd-pricing .pricing {
+  margin-top: 40px;
+}
+
+.gd-sources .pill {
+  display: flex;
+  width: max-content;
+}
+
+/* Sources: a small footnote list */
+.gd-sources {
+  max-width: 920px;
+  margin-top: 72px;
+}
+
+.gd-sources ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-left: 20px;
+  list-style: decimal;
+  font-size: 14px;
+  line-height: 22px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.gd-sources a {
+  color: rgba(0, 0, 0, 0.75);
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 0, 0, 0.25);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* Linked cards: guide hub groups and related guides */
+.tpl-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.tpl-cards__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 28px 28px 76px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  background: #fff;
+  color: #000;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.tpl-cards__link strong {
+  font-size: 21px;
+  line-height: 28px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.tpl-cards__body {
+  font-size: 16px;
+  line-height: 25px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.tpl-cards__go {
+  position: absolute;
+  left: 28px;
+  bottom: 24px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.tpl-cards__go svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tpl-cards__link:hover {
+  border-color: var(--pill-border);
+  background: var(--pill-bg);
+}
+
+.tpl-cards__link:hover .tpl-cards__go {
+  background: var(--green);
+  color: #000;
+}
+
+.tpl-cards__note {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tpl-cards__hi .tpl-cards__link {
+  border-color: var(--pill-border);
+}
+
+.tpl-cards--featured {
+  grid-template-columns: minmax(0, 880px);
+  justify-content: center;
+}
+
+.tpl-cards--featured .tpl-cards__link {
+  padding: 40px 44px 96px;
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+
+.tpl-cards--featured .tpl-cards__link strong {
+  font-size: 30px;
+  line-height: 38px;
+}
+
+.tpl-cards--featured .tpl-cards__body {
+  max-width: 620px;
+  font-size: 18px;
+  line-height: 28px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.tpl-cards--featured .tpl-cards__go {
+  left: 44px;
+  bottom: 36px;
+  width: 44px;
+  height: 44px;
+  background: var(--green);
+  color: #000;
+}
+
+.tpl-cards--featured .tpl-cards__link:hover {
+  background: #13180f;
+}
+
+.gd-group + .gd-group {
+  padding-top: 96px;
+}
+
+@media (max-width: 640px) {
+  .gd-take {
+    margin-top: 40px;
+  }
+
+  .gd-take__card {
+    padding: 28px 22px;
+    border-radius: 20px;
+  }
+
+  .gd-take__list li {
+    font-size: 16px;
+    line-height: 25px;
+  }
+
+  .gd-read--list .pg-list {
+    grid-template-columns: 1fr;
+  }
+
+  .gd-proof .pg-show,
+  .ind-sec .pg-show:has(> :nth-child(2):last-child) {
+    grid-template-columns: 1fr;
+  }
+
+  .tpl-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .tpl-cards--featured .tpl-cards__link {
+    padding: 30px 24px 84px;
+  }
+
+  .tpl-cards--featured .tpl-cards__link strong {
+    font-size: 24px;
+    line-height: 31px;
+  }
+
+  .tpl-cards--featured .tpl-cards__go {
+    left: 24px;
+    bottom: 28px;
+  }
+
+  .gd-process {
+    margin-top: 80px;
+  }
+}
+
+/* ---------- Industry template ---------- */
+
+/* Chips: what a first version can include */
+.tpl-chips {
+  max-width: 980px;
+  margin: 40px auto 0;
+  text-align: center;
+}
+
+.tpl-chips__label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tpl-chips ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.tpl-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 8px;
+  border: 1px solid var(--pill-border);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.tpl-chips li svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #000;
+}
+
+/* Ready or not: two cards, the first black with lime checks */
+.tpl-ready {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  max-width: 980px;
+  margin: 40px auto 0;
+}
+
+.tpl-ready__col {
+  padding: 30px 32px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.tpl-ready__col--now {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+
+.tpl-ready__head {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.tpl-ready__col ul {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.tpl-ready__col li {
+  display: flex;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 25px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.tpl-ready__col--now li {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.tpl-ready__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  padding: 5px;
+  border-radius: 6px;
+  background: var(--green);
+  color: #000;
+}
+
+.tpl-ready__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 9px 7px 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* A short note after a section */
+.tpl-note {
+  max-width: 760px;
+  margin: 32px auto 0;
+  padding: 22px 26px;
+  border: 1px solid var(--pill-border);
+  border-radius: 16px;
+  background: var(--pill-bg);
+}
+
+.tpl-note .pg-text,
+.tpl-note p {
+  font-size: 16px;
+  line-height: 26px;
+}
+
+.tpl-note p + p {
+  margin-top: 12px;
+}
+
+/* Groups: fitness, mental health, healthcare as cards */
+.tpl-groups {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), 1fr);
+  gap: 16px;
+}
+
+.tpl-groups__card {
+  padding: 30px 28px 32px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  background: #fff;
+  scroll-margin-top: 96px;
+}
+
+.tpl-groups__card h3 {
+  font-size: 22px;
+  line-height: 29px;
+  font-weight: 600;
+}
+
+.tpl-groups__intro {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 25px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.tpl-groups__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.tpl-groups__list li {
+  display: flex;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.tpl-groups__list svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  padding: 4px;
+  border-radius: 5px;
+  background: var(--green);
+  color: #000;
+}
+
+.ind [id] {
+  scroll-margin-top: 96px;
+}
+
+.ind-includes .tpl-chips {
+  margin-top: 0;
+}
+
+.ind-related__rows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ind-related__rows .svc-reads {
+  margin-top: 0;
+}
+
+.ind-related__rows .svc-reads + .svc-reads {
+  margin-top: 14px;
+}
+
+@media (max-width: 1100px) {
+  .tpl-groups {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .tpl-ready,
+  .tpl-groups {
+    grid-template-columns: 1fr;
+  }
+
+  .tpl-ready__col {
+    padding: 26px 22px;
+  }
+
+  .tpl-chips li {
+    font-size: 14px;
+  }
+}
+
+.tpl-note a,
+.tpl-groups a,
+.tpl-ready a,
+.tpl-chips a {
+  color: #000;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #6aa83a;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.tpl-ready__col--now a {
+  color: #fff;
+  text-decoration-color: var(--green);
+}
+
+/* Four products: one row of four, so no card sits alone */
+.ind-sec .pg-show:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 1100px) {
+  .ind-sec .pg-show:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .ind-sec .pg-show:has(> :nth-child(4):last-child) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Industry template, second pass (23 Dec 2026) ---------- */
+
+/* What a first version includes: one white panel with an outside stroke (the comparison's frame), a column per part,
+   on the dashed grid with two green glows. Columns are split by dashed lines; on phones they stack. */
+.ind-build {
+  position: relative;
+  isolation: isolate;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+.ind-build::before {
+  content: "";
+  position: absolute;
+  inset: -80px -200px;
+  z-index: -2;
+  background: var(--grid-dashed) center / 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+  pointer-events: none;
+}
+
+.ind-build__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  padding: 12px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 0 0 16px rgba(0, 0, 0, 0.04);
+}
+
+.ind-build__part {
+  position: relative;
+  padding: 30px 30px 34px;
+}
+
+.ind-build__part + .ind-build__part::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 0;
+  border-left: 1px dashed rgba(0, 0, 0, 0.14);
+}
+
+.ind-build__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ind-build__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--green);
+  color: #000;
+}
+
+.ind-build__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ind-build__n {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.35);
+}
+
+.ind-build__title {
+  margin-top: 26px;
+  font-size: 21px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.ind-build__text {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 25px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.62);
+}
+
+/* Notes under the realistic table: small cards side by side, each with a lime icon tile */
+.ind-notes {
+  max-width: 980px;
+  margin: 28px auto 0;
+  text-align: center;
+}
+
+.ind-notes__label {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ind-notes__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  gap: 16px;
+  text-align: left;
+}
+
+.ind-notes__grid:has(> :only-child) {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.ind-notes__card {
+  display: flex;
+  gap: 16px;
+  padding: 22px 24px;
+  border: 1px solid var(--pill-border);
+  border-radius: 18px;
+  background: var(--pill-bg);
+}
+
+.ind-notes__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #000;
+  color: var(--green);
+}
+
+.ind-notes__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ind-notes__card p {
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.ind-notes__card strong {
+  color: #000;
+}
+
+.ind-notes a {
+  color: #000;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #6aa83a;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Kinds of app (fitness, mental health, healthcare): a pale head with the number, title and intro, the list below */
+.tpl-groups__card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.tpl-groups__head {
+  padding: 26px 28px 24px;
+  border-bottom: 1px solid var(--pill-border);
+  background: var(--pill-bg);
+}
+
+.tpl-groups__n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 28px;
+  margin-bottom: 16px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #000;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tpl-groups__card .tpl-groups__list {
+  margin: 0;
+  padding: 24px 28px 30px;
+  border-top: 0;
+}
+
+/* Wide screens: the heads line up across the cards, so the lists start on one line */
+@media (min-width: 1101px) {
+  .tpl-groups__card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+
+/* The realistic table sits closer to its notes */
+.ind-ready .tpl-ready {
+  margin-top: 0;
+}
+
+@media (max-width: 1100px) {
+  .ind-build__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ind-build__part:nth-child(odd)::before {
+    display: none;
+  }
+
+  .ind-build__part:nth-child(n + 3) {
+    border-top: 1px dashed rgba(0, 0, 0, 0.14);
+  }
+
+  /* An odd one out at the end takes the full row */
+  .ind-build__part:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .tpl-groups__card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .ind-build__grid {
+    grid-template-columns: 1fr;
+    padding: 4px;
+    box-shadow: 0 0 0 10px rgba(0, 0, 0, 0.04);
+  }
+
+  .ind-build__part {
+    padding: 24px 22px 26px;
+  }
+
+  .ind-build__part::before {
+    display: none;
+  }
+
+  .ind-build__part + .ind-build__part {
+    border-top: 1px dashed rgba(0, 0, 0, 0.14);
+  }
+
+  .ind-build__title {
+    margin-top: 18px;
+  }
+
+  .ind-notes__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ind-notes__card {
+    padding: 20px;
+  }
+
+  .tpl-groups__head {
+    padding: 22px 22px 20px;
+  }
+
+  .tpl-groups__card .tpl-groups__list {
+    padding: 20px 22px 24px;
+  }
+
+  /* Three or more products: a row you swipe through, so the proof doesn't fill several screens */
+  .ind .svc-work .pg-show:has(> :nth-child(3)) {
+    display: flex;
+    gap: 14px;
+    margin-inline: -20px;
+    padding: 0 20px 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+  }
+
+  .ind .svc-work .pg-show:has(> :nth-child(3))::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ind .svc-work .pg-show:has(> :nth-child(3)) > li {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+
+  /* Cards outside the strip's view never reach the viewport, so they'd wait to be revealed (and their 40px rise
+     would make the strip scroll up and down): show them as they are. */
+  .ind .svc-work .pg-show:has(> :nth-child(3)) .reveal {
+    opacity: 1;
+    translate: none;
+    filter: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Blog page (/blog): topic buttons, the featured guide, then one grid of every guide with a cover per topic.
+   Markup in components/BlogIndex.tsx; plan in audits/blog-page-research/blog-page-plan.md.
+   --------------------------------------------------------------------------------------------------------------- */
+.bl .pg-head {
+  padding-bottom: 0;
+}
+
+/* keep the swash under "MVP." above the header's background (its z-index: -1 stays inside the word) */
+.bl .pg-head__title .concerns__mark {
+  z-index: 0;
+}
+
+.bl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 36px;
+}
+
+.bl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 1px solid #dbe7d4;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: #000;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.bl-chip span {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.bl-chip:hover {
+  border-color: #000;
+}
+
+.bl-chip.is-on {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+
+.bl-chip.is-on span {
+  color: var(--green);
+}
+
+.bl-chip:focus-visible,
+.bl-feat:focus-visible,
+.bl-card:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
+/* featured guide */
+.bl-feat-wrap {
+  margin-top: 44px;
+}
+
+.bl-feat-wrap[hidden],
+.bl-grid li[hidden] {
+  display: none;
+}
+
+.bl-feat {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 400px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #000;
+  color: #fff;
+}
+
+.bl-feat__cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #0b0b0b var(--grid-dashed) center / 44px 44px;
+  color: #fff;
+}
+
+.bl-feat__cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 11, 11, 0.82);
+}
+
+.bl-feat__cover::after {
+  content: "";
+  position: absolute;
+  left: -80px;
+  bottom: -160px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(151, 252, 87, 0.35), transparent 65%);
+}
+
+.bl-feat__big {
+  position: relative;
+  z-index: 1;
+  font-size: 168px;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-weight: 600;
+}
+
+.bl-feat__swash {
+  position: absolute;
+  z-index: -1;
+  left: -2%;
+  bottom: 4px;
+  width: 104%;
+  height: 46px;
+}
+
+.bl-feat__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 52px;
+}
+
+.bl-feat__title {
+  margin-top: 18px;
+  font-size: 40px;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+}
+
+.bl-feat__text {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.bl-feat__meta,
+.bl-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.bl-feat__meta {
+  margin-top: 18px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.bl-feat__meta b {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.bl-feat__go {
+  margin-top: 30px;
+  background: #fff;
+  color: #000;
+}
+
+/* the grid */
+.bl-all {
+  padding-top: 112px;
+}
+
+.bl-all__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.bl-all__title {
+  margin-top: 16px;
+}
+
+.bl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bl-grid li {
+  display: flex;
+}
+
+.bl-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #e3eedc;
+  border-radius: 22px;
+  background: #fff;
+  color: #000;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.bl-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.07);
+}
+
+.bl-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  margin: 8px 8px 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background-position: center;
+  background-size: 44px 44px;
+}
+
+.bl-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.bl-cover > * {
+  position: relative;
+}
+
+.bl-cover--basics {
+  background-color: #e6f6da;
+  background-image: var(--grid-dashed);
+}
+
+.bl-cover--basics::before {
+  background: rgba(230, 246, 218, 0.55);
+}
+
+.bl-cover--cost {
+  background-color: #000;
+  background-image: var(--grid-dashed);
+  color: #fff;
+}
+
+.bl-cover--cost::before {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.bl-cover--plan {
+  background-color: var(--green);
+  background-image: var(--grid-dashed);
+}
+
+.bl-cover--plan::before {
+  background: rgba(151, 252, 87, 0.55);
+}
+
+.bl-cover--choose {
+  background-color: #f1f5ee;
+  background-image: var(--grid-dashed);
+}
+
+.bl-cover--choose::before {
+  background: rgba(241, 245, 238, 0.6);
+}
+
+.bl-cover__icon {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #000;
+  color: var(--green);
+}
+
+.bl-cover > .bl-cover__icon,
+.bl-cover > .bl-cover__tag {
+  position: absolute;
+}
+
+.bl-cover--cost .bl-cover__icon {
+  background: var(--green);
+  color: #000;
+}
+
+.bl-cover__icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bl-cover__tag {
+  right: 14px;
+  top: 14px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: #000;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.bl-cover--plan .bl-cover__tag {
+  background: #fff;
+  color: #000;
+}
+
+.bl-cover__word {
+  padding: 0 18px;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-weight: 600;
+  text-align: center;
+}
+
+.bl-cover__word small {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.bl-cover__flow {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bl-cover__step-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.bl-cover__sep {
+  margin: 0 7px;
+}
+
+.bl-cover__step {
+  padding: 8px 11px;
+  border: 1px solid #d9ecce;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.bl-cover__step--us {
+  border-color: #000;
+  background: #000;
+  color: var(--green);
+}
+
+.bl-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 22px 22px;
+}
+
+.bl-card__meta {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.bl-card__meta b {
+  color: #000;
+  font-weight: 600;
+}
+
+.bl-card__title {
+  margin-top: 10px;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.bl-card__text {
+  flex: 1;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.bl-card__arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 18px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  transition: background 0.2s, color 0.2s;
+}
+
+.bl-card__arrow svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bl-card:hover .bl-card__arrow {
+  background: var(--green);
+  color: #000;
+}
+
+@media (max-width: 1000px) {
+  .bl-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .bl-feat {
+    grid-template-columns: 1fr;
+  }
+
+  .bl-feat__cover {
+    min-height: 260px;
+  }
+
+  .bl-feat__big {
+    font-size: 120px;
+  }
+
+  .bl-feat__swash {
+    height: 34px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* wrap onto two centred rows: no sideways scrolling, so no scroll bar */
+  .bl-chips {
+    gap: 8px 6px;
+  }
+
+  .bl-chip {
+    padding: 8px 13px;
+    font-size: 13.5px;
+  }
+
+  .bl-feat {
+    border-radius: 22px;
+  }
+
+  .bl-feat__body {
+    padding: 32px 24px;
+  }
+
+  .bl-feat__title {
+    font-size: 30px;
+  }
+
+  .bl-all {
+    padding-top: 80px;
+  }
+
+  .bl-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bl-cover__word {
+    font-size: 40px;
+  }
+}
+
+/* A guide's cover at the top of its page: the same cover as its card on /blog, wider (BlogCover size="page") */
+.gd-cover {
+  position: relative;
+  z-index: 1;
+  margin-top: -16px;
+}
+
+.bl-cover--page,
+.bl-feat__cover--page {
+  aspect-ratio: auto;
+  height: 340px;
+  margin: 0;
+  border-radius: 28px;
+}
+
+.bl-cover--page .bl-cover__icon {
+  left: 28px;
+  top: 28px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.bl-cover--page .bl-cover__icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.bl-cover--page .bl-cover__tag {
+  right: 26px;
+  top: 26px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.bl-cover--page .bl-cover__word {
+  font-size: 92px;
+}
+
+.bl-cover--page .bl-cover__word small {
+  margin-top: 14px;
+  font-size: 20px;
+}
+
+.bl-cover--page .bl-cover__flow {
+  font-size: 22px;
+}
+
+.bl-cover--page .bl-cover__step {
+  padding: 12px 18px;
+  border-radius: 12px;
+}
+
+.bl-cover--page .bl-cover__sep {
+  margin: 0 12px;
+}
+
+.bl-feat__cover--page .bl-feat__big {
+  font-size: 190px;
+}
+
+@media (max-width: 1000px) {
+  .bl-cover--page,
+  .bl-feat__cover--page {
+    height: 280px;
+  }
+
+  .bl-cover--page .bl-cover__word {
+    font-size: 72px;
+  }
+}
+
+@media (max-width: 640px) {
+  .gd-cover {
+    margin-top: -24px;
+  }
+
+  .bl-cover--page,
+  .bl-feat__cover--page {
+    height: 210px;
+    border-radius: 22px;
+  }
+
+  .bl-cover--page .bl-cover__icon {
+    left: 16px;
+    top: 16px;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .bl-cover--page .bl-cover__icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .bl-cover--page .bl-cover__tag {
+    right: 14px;
+    top: 14px;
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+
+  .bl-cover--page .bl-cover__word {
+    font-size: 50px;
+  }
+
+  .bl-cover--page .bl-cover__word small {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+
+  .bl-cover--page .bl-cover__flow {
+    font-size: 14px;
+  }
+
+  .bl-cover--page .bl-cover__step {
+    padding: 8px 10px;
+    border-radius: 9px;
+  }
+
+  .bl-cover--page .bl-cover__sep {
+    margin: 0 6px;
+  }
+
+  .bl-feat__cover--page .bl-feat__big {
+    font-size: 110px;
+  }
+
+  .bl-feat__cover--page .bl-feat__swash {
+    height: 32px;
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { slashed } from "./site-facts";
 
 // One place for each page's title, description, canonical link and share preview (Open Graph and X/Twitter),
 // so a link shared on LinkedIn, Slack, WhatsApp or X shows the right title, text and image.
@@ -26,11 +27,11 @@ export function pageMeta({
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: slashed(path) },
     openGraph: {
       title,
       description,
-      url: path,
+      url: slashed(path),
       siteName: "Launch First",
       locale: "en_US",
       images: [SHARE_IMAGE],

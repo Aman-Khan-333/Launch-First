@@ -6,6 +6,8 @@ export const facts = {
   email: "info@launchfirst.com",
   bookingUrl: "https://cal.launchfirst.com/widget/booking/nSvYccJOPeRIOPtDVT3Q",
   trustpilotUrl: "https://www.trustpilot.com/review/launchfirst.com",
+  // Read on Trustpilot on 23 December 2026. Update both numbers when new reviews come in: the badge shows them as written.
+  trustpilot: { score: 4.3, reviews: 7 },
   // Official profiles, confirmed by the owner on 21 December 2026. Add Clutch, GoodFirms and the others as they go live.
   profiles: [
     "https://www.linkedin.com/company/launch-first-llc/",
@@ -35,3 +37,13 @@ export const factStrip = [
   { label: "Ownership", value: "100% yours", note: "Code, design and IP" },
   { label: "If we're late", value: "We keep building", note: "At no extra cost" },
 ];
+
+/** Page addresses end in a slash (next.config.ts trailingSlash, keyword dashboard rule). Content keeps paths without
+    one; add it here when writing a URL out: "/about" -> "/about/", "/industries#fintech" -> "/industries/#fintech". */
+export const slashed = (path: string) => {
+  const [p, hash] = path.split("#");
+  const out = p === "/" || p.endsWith("/") ? p : `${p}/`;
+  return hash ? `${out}#${hash}` : out;
+};
+/** Absolute page URL with the trailing slash. */
+export const pageUrl = (path: string) => `${facts.url}${slashed(path)}`;

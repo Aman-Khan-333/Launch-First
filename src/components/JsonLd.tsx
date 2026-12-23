@@ -1,5 +1,5 @@
 import type { ContentPage } from "@/content/types";
-import { facts } from "@/lib/site-facts";
+import { facts, pageUrl } from "@/lib/site-facts";
 
 export function JsonLd({ data }: { data: object }) {
   return (
@@ -68,7 +68,7 @@ export const servicePageSchema = (p: ContentPage) => ({
   name: p.metaTitle.replace(/ \| Launch First$/, ""),
   serviceType: p.name,
   description: p.metaDescription,
-  url: `${facts.url}${p.path}`,
+  url: pageUrl(p.path),
   provider: { "@id": `${facts.url}/#organization` },
   areaServed,
   offers,
@@ -82,7 +82,7 @@ export const breadcrumbSchema = (trail: { name: string; path: string }[]) => ({
     "@type": "ListItem",
     position: i + 1,
     name: t.name,
-    item: `${facts.url}${t.path === "/" ? "" : t.path}`,
+    item: pageUrl(t.path),
   })),
 });
 
@@ -105,7 +105,7 @@ export const articleSchema = (p: ContentPage) => ({
   description: p.metaDescription,
   datePublished: p.updated,
   dateModified: p.updated,
-  mainEntityOfPage: `${facts.url}${p.path}`,
+  mainEntityOfPage: pageUrl(p.path),
   image: `${facts.url}/images/og/launch-first-og.png`,
   author: { "@id": `${facts.url}/#organization` },
   publisher: { "@id": `${facts.url}/#organization` },

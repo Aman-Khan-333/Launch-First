@@ -1,4 +1,4 @@
-// The 14-day steps (home page, /how-it-works and the plain-text version for AI tools).
+// The 14-day steps (home page, /process and the plain-text version for AI tools).
 export const processSteps = [
   {
     n: "01.",

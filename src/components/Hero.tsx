@@ -1,3 +1,4 @@
+import { ReviewBadge } from "./ReviewBadge";
 import Image from "next/image";
 import { HeroGlow } from "@/components/HeroGlow";
 import { Asterisk } from "./icons";
@@ -45,7 +46,7 @@ export function Hero() {
 
         <div className="hero__content">
           <h1 className="h1">
-            From Idea to Investor&#8209;Ready MVP in Just{" "}
+            The MVP Development Company That Launches in{" "}
             <span className="hero__mark">
               <Image className="hero__swash" src="/images/swash.png" alt="" width={230} height={60} priority />
               <span>14 Days</span>
@@ -53,12 +54,13 @@ export function Hero() {
             .
           </h1>
           <p className="lead hero__lead">
-            We&apos;re an MVP development company for startups: a production-ready product you can put
+            A bespoke MVP development agency for startups: a production-ready product you can put
             in front of users and investors. Fixed scope, fixed price of $4,000 to $9,000 and a
             dedicated team. You own 100% of the code and IP.
           </p>
           <div className="hero__actions">
             <MeetCallButton />
+            <ReviewBadge />
           </div>
         </div>
 

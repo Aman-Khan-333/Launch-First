@@ -1,5 +1,5 @@
 import { textFor, textPaths } from "@/lib/ai-text";
-import { facts } from "@/lib/site-facts";
+import { pageUrl } from "@/lib/site-facts";
 
 type Props = { params: Promise<{ path?: string[] }> };
 
@@ -17,7 +17,7 @@ export async function GET(_: Request, { params }: Props) {
       "Content-Type": "text/markdown; charset=utf-8",
       // Google should index the normal page, not this copy.
       "X-Robots-Tag": "googlebot: noindex",
-      Link: `<${facts.url}${path}>; rel="canonical"`,
+      Link: `<${pageUrl(path)}>; rel="canonical"`,
     },
   });
 }

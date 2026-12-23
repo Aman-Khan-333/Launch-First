@@ -13,6 +13,10 @@ import { JsonLd, articleSchema, faqSchema, servicePageSchema } from "./JsonLd";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 import { Nav } from "./Nav";
 import { RichText } from "./RichText";
+import { CompanyPage } from "./CompanyPage";
+import { GuidePage } from "./GuidePage";
+import { IndustryPage } from "./IndustryPage";
+import { ServicePage } from "./ServicePage";
 import { MeetCallButton, Pill, SectionHeader } from "./ui";
 
 const formatDate = (d: string) =>
@@ -29,25 +33,35 @@ function Intro({ text }: { text?: string }) {
   ) : null;
 }
 
-function BlockBody({ block: b }: { block: Block }) {
+/** A block's content without its heading. The service template shows the intro under its own heading (hideIntro). */
+export function BlockBody({ block: b, hideIntro = false }: { block: Block; hideIntro?: boolean }) {
+  const intro = hideIntro ? undefined : "intro" in b ? b.intro : undefined;
   switch (b.kind) {
     case "features":
       return (
         <>
-          <Intro text={b.intro} />
+          <Intro text={intro} />
           <ul className="pg-features">
             {b.items.map((f) => {
               const Icon = FEATURE_ICONS[f.icon];
-              return (
-                <li key={f.title}>
+              const inner = (
+                <>
                   <span className="pg-features__icon" aria-hidden="true">
                     <Icon />
                   </span>
                   <h3>{f.title}</h3>
-                  {f.body && (
-                    <p>
-                      <RichText text={f.body} />
-                    </p>
+                  {f.body && <p>{f.href ? f.body : <RichText text={f.body} />}</p>}
+                  {f.href && <ChevronRight className="pg-features__go" />}
+                </>
+              );
+              return (
+                <li key={f.title}>
+                  {f.href ? (
+                    <Link href={f.href} className="pg-features__link">
+                      {inner}
+                    </Link>
+                  ) : (
+                    inner
                   )}
                 </li>
               );
@@ -58,7 +72,7 @@ function BlockBody({ block: b }: { block: Block }) {
     case "showcase":
       return (
         <>
-          <Intro text={b.intro} />
+          <Intro text={intro} />
           <ul className="pg-show">
             {b.items.map((s) => {
               const c = getCase(s.slug);
@@ -90,11 +104,7 @@ function BlockBody({ block: b }: { block: Block }) {
     case "list":
       return (
         <>
-          {b.intro && (
-            <p className="pg-text">
-              <RichText text={b.intro} />
-            </p>
-          )}
+          <Intro text={intro} />
           <ul className="pg-list">
             {b.items.map((item) => (
               <li key={item}>
@@ -109,6 +119,8 @@ function BlockBody({ block: b }: { block: Block }) {
       );
     case "steps":
       return (
+        <>
+        <Intro text={intro} />
         <ol className="pg-steps">
           {b.items.map((s, i) => (
             <li key={s.title}>
@@ -124,15 +136,12 @@ function BlockBody({ block: b }: { block: Block }) {
             </li>
           ))}
         </ol>
+        </>
       );
     case "table":
       return (
         <>
-          {b.intro && (
-            <p className="pg-text">
-              <RichText text={b.intro} />
-            </p>
-          )}
+          <Intro text={intro} />
           <div
             className="pg-table"
             tabIndex={0}
@@ -199,7 +208,7 @@ export function PageHeader({
   children,
 }: {
   pill: string;
-  title: string;
+  title: React.ReactNode;
   lead?: string;
   trail?: Crumb[];
   children?: React.ReactNode;
@@ -280,8 +289,8 @@ export function PageCta({ slugs = [] }: { slugs?: string[] }) {
   );
 }
 
-/** Home, then each parent section that is a page, then this page: /services/ai-mvp → Home › Services › AI MVP. */
-function trailFor(page: Page) {
+/** Home, then each parent section that is a page, then this page: /services/ai-mvp-development → Home › Services › AI MVP. */
+export function trailFor(page: Page) {
   const parts = page.path.split("/").filter(Boolean);
   const parents = parts.slice(0, -1).map((_, i) => "/" + parts.slice(0, i + 1).join("/"));
   return [
@@ -295,6 +304,10 @@ function trailFor(page: Page) {
 }
 
 export function ContentPage({ page }: { page: Page }) {
+  if (page.layout === "service") return <ServicePage page={page} />;
+  if (page.layout === "guide") return <GuidePage page={page} />;
+  if (page.layout === "industry") return <IndustryPage page={page} />;
+  if (page.layout === "company") return <CompanyPage page={page} />;
   return (
     <>
       {page.faqs && <JsonLd data={faqSchema(page.faqs)} />}

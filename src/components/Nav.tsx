@@ -11,7 +11,8 @@ const navLinks = [
   { label: "Services", href: "/services" },
   { label: "Case Studies", href: "/case-studies" },
   { label: "Pricing", href: "/pricing" },
-  { label: "How It Works", href: "/how-it-works" },
+  { label: "How It Works", href: "/process" },
+  { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
 ];
 
@@ -172,7 +173,7 @@ export function Nav() {
         </div>
       </div>
       <nav id="nav-panel" className="nav__panel" aria-label="Menu" hidden={!open}>
-        {[{ label: "Home", href: "/" }, ...navLinks, { label: "Guides", href: "/guides" }, { label: "Industries", href: "/industries" }, { label: "FAQ", href: "/faq" }].map((l) => (
+        {[{ label: "Home", href: "/" }, ...navLinks, { label: "Industries", href: "/industries" }, { label: "FAQ", href: "/faq" }].map((l) => (
           <Link key={l.href} href={l.href} aria-current={l.href === pathname ? "page" : undefined} onClick={() => setOpen(false)}>
             {l.label}
           </Link>
