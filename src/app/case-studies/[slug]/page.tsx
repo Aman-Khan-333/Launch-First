@@ -128,7 +128,7 @@ export default async function CaseStudyPage({ params }: Props) {
               {[0, 1].map((copy) => (
                 <ul key={copy} className="cs2-strip__set" aria-hidden={copy === 1 || undefined}>
                   {[...phones, ...phones].map((s, i) => (
-                    <li key={`${s.src}-${i}`} className="cs2-strip__phone">
+                    <li key={`shot-${i}`} className="cs2-strip__phone">
                       <Phone screen={{ ...s, alt: copy === 0 && i < phones.length ? s.alt : "" }} sizes="(max-width: 640px) 46vw, 260px" />
                     </li>
                   ))}
