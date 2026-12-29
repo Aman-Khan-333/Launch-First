@@ -8,7 +8,7 @@ import { VideoCard } from "../Testimonials";
 import { SectionHeader } from "../ui";
 import { PlayerControls } from "./PlayerControls";
 
-// Everything here is said in the founder's video (public/captions/<name>.vtt). The quotes are word for word.
+// Everything here is said in the founder's video (public/captions/<name>.vtt). The quotes are word for word, except Mike Turner's: "they’re" stands in for the agency's name.
 // The first story leads: on wide screens it takes a whole row and shows its facts.
 const STORIES = [
   {
@@ -30,7 +30,7 @@ const STORIES = [
   {
     name: "Blake Wilson",
     hook: ["So good, the ", "parent company copied it."],
-    quote: "My parent company has stolen a good few parts of my website and put it onto theirs.",
+    quote: "My parent company has stolen a good few parts of my website and put it onto theirs, with my permission, of course.",
   },
   {
     name: "Darin Chase",
@@ -45,7 +45,7 @@ const STORIES = [
   {
     name: "Mike Turner",
     hook: ["A fractional CTO’s ", "go-to build team."],
-    quote: "I can take on more projects now because Launch First is there to back me up.",
+    quote: "I can take on more projects now because they’re there to back me up.",
   },
 ].map((s) => ({ ...s, t: testimonials.find((t) => t.name === s.name)! }));
 

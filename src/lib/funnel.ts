@@ -16,6 +16,31 @@ export const LAST_STEP = 5;
 
 export type Answers = { stage?: string; launch_timeline?: string; budget?: string };
 
+/** One of the form's own answers, or nothing: free text never reaches the CRM fields. */
+export const pick = (v: unknown, options: readonly string[]) => (typeof v === "string" && options.includes(v) ? v : "");
+
+/** The answers as the CRM shows them, on the contact and on the booked call. */
+export const answersText = (b: Record<string, unknown>) =>
+  [
+    ["Stage", pick(b.stage, STAGES)],
+    ["Launch", pick(b.launch_timeline, TIMELINES)],
+    ["Budget", pick(b.budget, BUDGETS)],
+  ]
+    .filter(([, v]) => v)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join("\n");
+
+export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+/** 7 to 15 digits, however they are spaced; a leading + for the country code. */
+export const isPhone = (v: string) => /^\+?[\d\s().-]+$/.test(v) && /^\d{7,15}$/.test(v.replace(/\D/g, ""));
+
+/** Contact details: what is wrong with each, or undefined. */
+export const checkDetail = {
+  email: (v: string) => (isEmail(v) ? undefined : "Please enter a valid email address."),
+  name: (v: string) => (v ? undefined : "Please enter your name."),
+  phone: (v: string) => (isPhone(v) ? undefined : "Please enter a valid phone number."),
+};
+
 /** Why someone is "not a fit": launching in 3 months or later, or under $4,000 (28 Dec 2026). */
 export const notFit = (a: Answers) =>
   [
@@ -27,11 +52,19 @@ export const isQualified = (a: Answers) => notFit(a).length === 0;
 
 /* ---------- Session ---------- */
 
-type Session = { name: string; email: string; phone: string; qualified: boolean; leadId: string };
+export type Session = {
+  name: string;
+  email: string;
+  phone: string;
+  qualified: boolean;
+  leadId: string;
+  answers?: Answers;
+};
 const SESSION = "lf_funnel";
 const LEAD_SENT = "lf_lead_sent";
 const BOOKING = "lf_booking"; // a booking just went through and its Schedule hasn't been sent yet
 const BOOKED = "lf_booked"; // a booking in this session has been reported
+const CALL = "lf_call"; // the call time picked on /thank-you, shown on /booked
 
 // Storage can be blocked: the pages still work, without pre-fill or conversion events.
 const read = (key: string) => {
@@ -167,7 +200,42 @@ export function sendLead(leadId: string) {
   });
 }
 
-export const markBooked = () => write(BOOKING, newId());
+/** `id`: the event id of a booking made through /api/book, which the server has reported to Meta under the same id. */
+export const markBooked = (id?: string) => write(BOOKING, id || newId());
+
+export type Call = { start: string; timezone: string };
+export const saveCall = (c: Call) => write(CALL, JSON.stringify(c));
+export const readCall = (): Call | null => {
+  try {
+    return JSON.parse(read(CALL) || "null");
+  } catch {
+    return null;
+  }
+};
+
+/** Books a call time. `error` is one of the leads API's codes, or "network". */
+export async function bookCall(start_time: string, s: Session): Promise<{ ok: boolean; error?: string; event_id?: string }> {
+  const { utm, fbc } = attribution();
+  try {
+    const res = await fetch("/api/book/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        start_time,
+        name: s.name,
+        email: s.email,
+        phone: s.phone,
+        ...s.answers,
+        page_url: `${window.location.origin}/thank-you/`,
+        utm,
+        fbc,
+      }),
+    });
+    return await res.json();
+  } catch {
+    return { ok: false, error: "network" };
+  }
+}
 
 /**
  * Schedule: once per booking. Counts a booking made on /thank-you, or an arrival straight from the calendar (GHL's own

@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  atMost, BUDGETS, captureClick, isQualified, LAST_STEP, newId, saveSession, saveStep, STAGES, TIMELINES, type Answers, type Step,
+  atMost, BUDGETS, captureClick, checkDetail as check, isQualified, LAST_STEP, newId, saveSession, saveStep, STAGES, TIMELINES, type Answers, type Step,
 } from "@/lib/funnel";
+import { silenceMeta } from "@/lib/pixel";
 import { ChevronRight } from "../icons";
 import { FormSheet } from "./FormSheet";
 
@@ -14,10 +15,6 @@ const QUESTIONS = [
   { key: "budget", title: "What’s your budget for this build?", options: BUDGETS },
 ] as const;
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-/** 7 to 15 digits, however they are spaced; a leading + for the country code. */
-const isPhone = (v: string) => /^\+?[\d\s().-]+$/.test(v) && /^\d{7,15}$/.test(v.replace(/\D/g, ""));
-
 const FIELDS = {
   email: { step: 1, label: "Email", type: "email", placeholder: "Your email", autoComplete: "email" },
   name: { step: 2, label: "Full name", type: "text", placeholder: "Your name", autoComplete: "name" },
@@ -25,17 +22,11 @@ const FIELDS = {
 } as const;
 type Field = keyof typeof FIELDS;
 
-const check: Record<Field, (v: string) => string | undefined> = {
-  email: (v) => (EMAIL.test(v) ? undefined : "Please enter a valid email address."),
-  name: (v) => (v ? undefined : "Please enter your name."),
-  phone: (v) => (isPhone(v) ? undefined : "Please enter a valid phone number."),
-};
-
 /** Longest anyone waits on the last save before moving on (it still finishes in the background). */
 const SAVE_WAIT_MS = 4000;
 
 /**
- * The hero card: email first (saved at once), then name and phone, then three one-tap questions, then /thank-you.
+ * The hero card (on phones its first step is only a title, an email field and a button on a black block): email first (saved at once), then name and phone, then three one-tap questions, then /thank-you.
  * `children` is the proof line at the foot of the card, the same on every step.
  */
 export function MvpForm({ children }: { children?: React.ReactNode }) {
@@ -47,6 +38,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const honey = useRef("");
   const leadId = useRef("");
   // Saves go out one after another, so a later step never reaches the CRM before the contact exists
@@ -67,6 +59,8 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     if (!moved.current) return;
     const empty = step === 2 ? document.querySelector<HTMLInputElement>("#fn-name:placeholder-shown") : null;
     (empty ?? heading.current)?.focus({ preventScroll: true });
+    // Phones: the questions are taller than the email field they replace, so bring the whole card into view
+    if (window.matchMedia("(max-width: 640px)").matches) card.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [step]);
 
   const save = (n: Step, person: typeof who, a: Answers) => {
@@ -103,6 +97,8 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     if (busy || step < 3) return;
     const next = { ...answers, [QUESTIONS[step - 3].key]: value };
     setAnswers(next);
+    // Saved to the CRM as usual, but no Meta events for someone who is not a fit (a question still to come counts as fine)
+    silenceMeta(!isQualified({ launch_timeline: TIMELINES[0], budget: BUDGETS[1], ...next }));
     if (step < LAST_STEP) {
       save(step, who, next);
       go((step + 1) as Step);
@@ -110,7 +106,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     }
     setBusy(true);
     const qualified = isQualified(next);
-    saveSession({ ...who, qualified, leadId: leadId.current });
+    saveSession({ ...who, qualified, leadId: leadId.current, answers: next });
     await save(LAST_STEP, who, next);
     router.push(`/thank-you/?fit=${qualified ? 1 : 0}`);
   };
@@ -138,7 +134,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
 
   return (
     <FormSheet>
-      <div className="fn-card" id="start">
+      <div className={`fn-card${step === 1 ? " fn-card--start" : ""}`} id="start" ref={card}>
         <div className="fn-card__body">
           {question ? (
             <div className="fn-step" key={step} aria-busy={busy}>
@@ -187,7 +183,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
               {step === 1 ? (
                 <>
                   <h2 className="fn-card__title" ref={heading} tabIndex={-1}>
-                    Book Your <span>Free</span> MVP Call
+                    Book your <b>free</b> MVP call
                   </h2>
                   <p className="fn-card__sub">NDA first. No pressure, no commitment.</p>
                 </>
@@ -234,6 +230,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
                   <span className="btn-primary__label">{step === 1 ? "Book my free call" : "OK"}</span>
                 </button>
               </div>
+              {step === 1 && <p className="fn-card__time">Takes 30 seconds, then pick your time.</p>}
             </form>
           )}
           {children}

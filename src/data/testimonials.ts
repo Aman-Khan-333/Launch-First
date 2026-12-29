@@ -50,7 +50,7 @@ export const testimonials: VideoTestimonial[] = [
     type: "Portal",
     delivered: "12 Days",
     quote:
-      "They listen to the customer's needs and build to them, and what they come up with is many times better than what I had envisioned.",
+      "Your team listens to not just me as a customer, but to the members, the actual consumers… And what they come up with many times is better than what I had envisioned.",
     thumb: "/images/testimonials/client-2.jpg",
     video: "/videos/darin-chase.mp4",
     introSeconds: 23, // highlight reel ends; intro starts with "We are a mortgage lending operation"
@@ -79,7 +79,7 @@ export const testimonials: VideoTestimonial[] = [
     type: "Website",
     delivered: "14 Days",
     quote:
-      "Finished an 80%-done React/Java app, then took on SEO: 2,037 of 2,055 pages indexed, up from 746, and 2,000 images optimised.",
+      "A quick turnaround time for multiple ideas, and a very deep bench. You could come up with multiple MVPs in a short amount of time.",
     thumb: "/images/testimonials/client-4.jpg",
     video: "/videos/estelle-gonzales.mp4",
     introSeconds: 25, // highlight reel ends; intro starts with "I've been working with your team now as the creator, founder…"

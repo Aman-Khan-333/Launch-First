@@ -1,0 +1,57 @@
+import { NextRequest, NextResponse } from "next/server";
+import { answersText, isEmail, isPhone } from "@/lib/funnel";
+import { clip, leadsApi, pause, refuse, visitor } from "@/lib/leads-api";
+
+export const maxDuration = 60;
+
+const SLOT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+/**
+ * Books a call time from /api/slots. The leads API also moves the contact to "meeting booked" and reports a Schedule to
+ * Meta; the browser pixel sends the same event_id, so Meta counts it once.
+ */
+export async function POST(req: NextRequest) {
+  const no = refuse(req);
+  if (no) return NextResponse.json({ ok: false, error: no.error }, { status: no.status });
+
+  const b = await req.json().catch(() => null);
+  if (!b || typeof b !== "object") return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400 });
+  const start_time = clip(b.start_time, 40);
+  const email = clip(b.email, 200);
+  const phone = clip(b.phone, 40);
+  const [first, ...rest] = clip(b.name, 160).split(/\s+/);
+  if (!SLOT.test(start_time) || !isEmail(email) || !isPhone(phone) || !first)
+    return NextResponse.json({ ok: false, error: "validation_failed" }, { status: 400 });
+
+  const body = {
+    start_time,
+    email,
+    phone: phone.replace(/[^\d+]/g, ""),
+    first_name: first.slice(0, 80),
+    last_name: rest.join(" ").slice(0, 80),
+    notes: answersText(b),
+    page_url: clip(b.page_url, 500),
+    ...visitor(req, b),
+  };
+
+  try {
+    let res = await leadsApi("/book", body, 25000);
+    let json = await res.json().catch(() => ({}));
+    // "upstream_failed" means nothing was booked, so one more try is safe. No other error is retried.
+    if (res.status === 502 && json.error === "upstream_failed") {
+      await pause(2000);
+      res = await leadsApi("/book", body, 25000);
+      json = await res.json().catch(() => ({}));
+    }
+    if (!json.ok) console.error(`Calendar: not booked (${res.status} ${json.error ?? ""})`);
+    // An answer we can't read may still be a booking: never invite a second one
+    const error = json.ok ? undefined : json.error || (res.status >= 500 || res.ok ? "booking_unconfirmed" : "failed");
+    return NextResponse.json(
+      { ok: !!json.ok, error, start_time: json.start_time, event_id: json.event_id },
+      { status: json.ok || !res.ok ? res.status : 502 },
+    );
+  } catch {
+    console.error("Calendar: no answer to a booking");
+    return NextResponse.json({ ok: false, error: "booking_unconfirmed" }, { status: 502 });
+  }
+}

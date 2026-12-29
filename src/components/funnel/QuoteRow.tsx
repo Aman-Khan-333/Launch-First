@@ -7,7 +7,7 @@ import type { VideoTestimonial } from "@/data/testimonials";
 const SPEED = 38; // px a second
 const COPIES = 3; // enough to fill a very wide screen while one set slides out
 
-/** The clients' own logos, from their sites and app listing, shown in white. `text` sets the name beside a bare symbol. */
+/** The clients' own logos, from their sites and app listing, shown in black. `text` sets the name beside a bare symbol. */
 const LOGOS: Record<string, { src: string; h: number; text?: string; icon?: boolean }> = {
   "Nexus Innovations": { src: "n3xus.webp", h: 30, text: "Nexus", icon: true },
   "Rev Up Portal": { src: "revup.svg", h: 30, text: "Rev Up" },

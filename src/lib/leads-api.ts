@@ -1,0 +1,38 @@
+import type { NextRequest } from "next/server";
+
+/**
+ * Server only: the leads API behind /api/lead, /api/slots and /api/book. It saves leads to the CRM (GHL), lists the free
+ * call times and books them. The ingest key (INGEST_KEY in Vercel's environment variables) never reaches the browser.
+ */
+const BASE = "https://hybrid-leads-proxy-sable.vercel.app/api";
+
+// Only our own pages may post here (plus local development).
+const ALLOWED = [/^https:\/\/(www\.)?launchfirst\.com$/, /^https:\/\/launch-first[\w-]*\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/];
+
+export const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+
+/** Why a request can't go ahead, or null. */
+export function refuse(req: NextRequest): { error: string; status: number } | null {
+  if (!process.env.INGEST_KEY) return { error: "not_configured", status: 503 };
+  if (!ALLOWED.some((r) => r.test(req.headers.get("origin") || ""))) return { error: "forbidden", status: 403 };
+  return null;
+}
+
+/** Tracking only the server can see: the visitor's own IP and browser, and the Meta cookies. */
+export const visitor = (req: NextRequest, b: Record<string, unknown>) => ({
+  utm: b.utm && typeof b.utm === "object" ? b.utm : undefined,
+  fbc: req.cookies.get("_fbc")?.value || clip(b.fbc, 300),
+  fbp: req.cookies.get("_fbp")?.value || "",
+  client_ip: (req.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
+  client_user_agent: req.headers.get("user-agent") || "",
+});
+
+export const leadsApi = (path: "/lead" | "/calendar/slots" | "/book", body: unknown, ms = 15000) =>
+  fetch(BASE + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-ingest-key": process.env.INGEST_KEY! },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(ms),
+  });
+
+export const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));

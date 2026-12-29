@@ -64,6 +64,15 @@ export function trackGoogle(event: string, params?: Params) {
   }
 }
 
+/** Meta hears nothing more from this visitor (true), or is allowed again (false). For people who are not a fit. */
+export function silenceMeta(quiet: boolean) {
+  try {
+    (fbq() as ((...args: unknown[]) => void) | undefined)?.("consent", quiet ? "revoke" : "grant");
+  } catch {
+    // a broken or blocked pixel never breaks the page
+  }
+}
+
 /** An event of our own, such as a button click. */
 export function trackCustom(event: string, params?: Params) {
   try {

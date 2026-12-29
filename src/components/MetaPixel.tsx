@@ -33,6 +33,8 @@ const labelOf = (el: Element) =>
  * - BookCallClick when a "Book a call" button opens the calendar
  * - Click for every other button and link, with its label, link and section
  * The ad funnel (/mvp, /thank-you, /booked) sends only PageView from here: its Lead and Schedule are in lib/funnel.ts.
+ * Meta's own automatic button-click events are off there (autoConfig), and someone who is not a fit sends Meta nothing
+ * at all from that answer on (silenceMeta in MvpForm; here for a reload of their thank-you page).
  */
 export function MetaPixel() {
   const pathname = usePathname();
@@ -92,6 +94,8 @@ export function MetaPixel() {
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
 n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+if(/^\\/(mvp|thank-you|booked)\\/?$/.test(location.pathname))fbq('set','autoConfig',false,'${PIXEL_ID}');
+if(/^\\/thank-you/.test(location.pathname)&&!/[?&]fit=1(&|$)/.test(location.search))fbq('consent','revoke');
 fbq('init','${PIXEL_ID}');fbq('track','PageView');}`}
       </Script>
       <noscript>

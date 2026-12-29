@@ -154,7 +154,7 @@ const POINTS = [
   },
 ];
 
-/** The four places a founder can be starting from. One card in a row on phones. */
+/** The four places a founder can be starting from. On phones, a short list without the pictures. */
 export function StartingPoints() {
   return (
     <ul className="fn-where container">

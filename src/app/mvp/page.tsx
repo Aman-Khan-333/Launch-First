@@ -14,6 +14,7 @@ import { HeroGlow } from "@/components/HeroGlow";
 import { Check } from "@/components/icons";
 import { Process } from "@/components/Process";
 import { PrimaryButton, SectionHeader } from "@/components/ui";
+import { homeFaqs } from "@/data/faqs";
 import { testimonials } from "@/data/testimonials";
 import { pageMeta } from "@/lib/meta";
 
@@ -21,7 +22,7 @@ import { pageMeta } from "@/lib/meta";
 // sitemap and not linked from the site. No menu, no way out but Privacy and Terms; every button goes to the form card.
 export const metadata: Metadata = {
   ...pageMeta({
-    title: "Investor-Ready MVP in 14 Days | Launch First",
+    title: "Your MVP, Live in 14 Days | Launch First",
     description: "A working MVP live in 14 days, at one fixed price agreed before any code. You own 100% of the code.",
     path: "/mvp",
   }),
@@ -66,7 +67,7 @@ const included = [
   "Fixed scope & price, locked before a single line of code",
   "Direct access to the developers building it",
   "100% code & IP ownership, senior-engineer reviewed",
-  "Add-ons add to the price, never to the 14-day deadline",
+  "Want more later? You approve the price first",
   "Late? We keep building free until it’s live",
 ];
 
@@ -75,6 +76,22 @@ const included = [
 const QUOTES = ["Godswill Peter", "Darin Chase", "Todd Degner", "Dionis Taveras", "Blake Wilson", "Mike Turner"];
 const quotes = QUOTES.map((n) => testimonials.find((t) => t.name === n)!);
 
+// The home page's six, plus what stops people booking (page audit, 29 Dec 2026). TODO: Aleem to confirm the three answers.
+const faqs = [
+  ...homeFaqs,
+  {
+    q: "What counts as “live”?",
+    a: "Everything in the plan you approved before day 1, working on your own web address and ready for real users.",
+  },
+  {
+    q: "What if my idea is too big for 14 days?",
+    a: "We’ll tell you on the free call, and show you which complete product to launch first.",
+  },
+  {
+    q: "What happens after launch?",
+    a: "You own the code and can take it anywhere. If you’d like us to keep building, we can plan that with you every week.",
+  },
+];
 
 export default function MvpPage() {
   return (
@@ -85,10 +102,13 @@ export default function MvpPage() {
         <div className="fn-hero__inner container">
           <div className="fn-hero__text">
             <h1 className="h1 fn-hero__title">
-              Investor‑Ready MVP
+              We’ll build <br className="fn-phone" />
+              your MVP.
               <br />
-              <span className="fn-mark">in 14 Days</span> – Guaranteed
+              <span className="fn-mark">Live in 14 days</span>, <br className="fn-hero__br" />
+              or we work free.
             </h1>
+            <p className="fn-hero__lead fn-wide">You bring the idea. We design, build and launch it.</p>
             <Ticks items={["One fixed price, agreed before any code", "You own 100% of the code"]} />
           </div>
           <MvpForm>
@@ -103,17 +123,6 @@ export default function MvpPage() {
               </span>
             </div>
           </MvpForm>
-          {/* Phones: the points beside the headline sit under the card, in short, so the form starts higher */}
-          <ul className="fn-keys">
-            {["Fixed price", "100% code ownership"].map((x) => (
-              <li key={x}>
-                <span className="fn-ticks__icon">
-                  <Check />
-                </span>
-                {x}
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -144,21 +153,7 @@ export default function MvpPage() {
         </dl>
       </section>
 
-      <section className="cases-section fn-builds">
-        <div className="cases container">
-          <SectionHeader
-            dark
-            pill="Recent builds"
-            title={
-              <>
-                Ideas we turned into MVPs.
-                <br className="br-always" /> Now funded and earning.
-              </>
-            }
-          />
-          <Builds />
-        </div>
-      </section>
+      <FounderVideo />
 
       <section className="concerns fn-starting">
         <div className="concerns__bg" aria-hidden="true" />
@@ -192,7 +187,7 @@ export default function MvpPage() {
       <section className="pricing fn-pricing" id="pricing">
         <Image className="pricing__bg" src="/images/pricing-bg-v2.png" alt="" width={2580} height={1388} />
         <div className="pricing__grid" aria-hidden="true" />
-        <SectionHeader pill="Fixed Cost" title="One fixed number" lead="You see the price before you commit to anything." />
+        <SectionHeader pill="Fixed cost" title="One fixed number" lead="You see the price before you commit to anything." />
         <div className="price-card">
           <div className="price-card__main">
             <div className="fn-plan">
@@ -224,29 +219,56 @@ export default function MvpPage() {
             </ul>
           </div>
         </div>
-        <div className="fn-call">
-          <div className="fn-kenny">
-            <Image src="/images/team/kenny.jpg" alt="Kenny from Launch First" width={160} height={160} />
-            <div>
-              <h3>Book a call with Kenny</h3>
-              <p>A free 30-minute MVP scope call on Google Meet.</p>
+        <div className="fn-talk">
+          {/* His own words, 8:51 in public/captions/darin-chase.vtt */}
+          <figure className="fn-cost">
+            <blockquote>“We had the certainty of cost, which is important for any business.”</blockquote>
+            <figcaption>
+              <b>Darin Chase</b> · Rev Up Portal
+            </figcaption>
+          </figure>
+          <div className="fn-call">
+            <div className="fn-kenny">
+              <Image src="/images/team/kenny.jpg" alt="Kenny from Launch First" width={160} height={160} />
+              <div>
+                <h3>Book a call with Kenny</h3>
+                <p>A free 30-minute MVP scope call on Google Meet.</p>
+              </div>
             </div>
+            <ol className="fn-call__steps">
+              <li>Talk through your idea and who it’s for</li>
+              <li>Map the features you need</li>
+              <li>Agree a fixed price before any code</li>
+            </ol>
+            <PrimaryButton href="#start">Book a call</PrimaryButton>
           </div>
-          <PrimaryButton href="#start">Book a call</PrimaryButton>
         </div>
       </section>
 
-      <FounderVideo />
+      <section className="cases-section fn-builds">
+        <div className="cases container">
+          <SectionHeader
+            dark
+            pill="Recent builds"
+            title={
+              <>
+                Ideas we turned into
+                <br className="br-always" /> real products.
+              </>
+            }
+          />
+          <Builds />
+        </div>
+      </section>
 
-      <section className="cases-section fn-quotes">
+      <section className="fn-quotes">
         <div className="container">
-          <SectionHeader dark pill="Testimonials" title="What do founders say?" />
+          <SectionHeader pill="Testimonials" title="What do founders say?" />
         </div>
         <QuoteRow quotes={quotes} />
       </section>
 
-      {/* TODO: the six questions in Aleem's draft. Until then, the home page's six (they include the late guarantee). */}
-      <Faq />
+      <Faq items={faqs} />
 
       <FinalCta />
 

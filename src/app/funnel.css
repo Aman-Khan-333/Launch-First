@@ -46,9 +46,43 @@
 /* Two lines at every width: the longer one ("in 14 Days – Guaranteed") is about 10.6em wide */
 .fn-hero__title {
   font-size: clamp(44px, 4.7vw, 72px);
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.05em;
   white-space: nowrap;
+}
+
+.fn-hero__lead {
+  --leadfit: off;
+  margin-top: 24px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Wording for one kind of screen only */
+@media (min-width: 641px) {
+  .fn-phone {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .fn .fn-wide {
+    display: none;
+  }
+}
+
+/* The heading's third line; tablets have room for two, about 14.4em wide */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .fn-hero__title {
+    font-size: min(52px, calc((100vw - 80px) / 14.8));
+  }
+
+  .fn-hero__br {
+    display: none;
+  }
 }
 
 .fn-ticks {
@@ -301,7 +335,8 @@ form.fn-step {
   white-space: nowrap;
 }
 
-.fn-card__title span {
+.fn-card__title b {
+  font-weight: inherit;
   color: var(--green);
 }
 
@@ -327,6 +362,16 @@ form.fn-step {
   line-height: 22px;
   letter-spacing: -0.02em;
   font-weight: 500;
+  text-wrap: balance;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.fn-card__time {
+  --leadfit: off;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
   text-wrap: balance;
   color: rgba(255, 255, 255, 0.72);
 }
@@ -493,9 +538,6 @@ form.fn-step {
 }
 
 /* Real clients, at the foot of every step */
-.fn-keys {
-  display: none;
-}
 
 .fn-proof {
   display: flex;
@@ -589,10 +631,6 @@ form.fn-step {
 }
 
 /* ---------- Sections ---------- */
-
-.fn-builds {
-  margin-top: 100px;
-}
 
 .fn-builds__grid {
   grid-template-columns: repeat(2, 1fr);
@@ -1304,22 +1342,95 @@ form.fn-step {
 }
 
 /* The person, in their own strip under the price */
-.fn-call {
+/* Under the price, as wide as its card: a client on fixed cost, then Kenny's card with what happens on the call */
+.fn-talk {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
+  display: grid;
+  gap: 16px;
   width: min(1120px, calc(100% - 80px));
   margin: 16px auto 0;
-  padding: 24px 34px 24px 28px;
+  letter-spacing: -0.02em;
+}
+
+.fn-cost,
+.fn-call {
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 20px;
   background: #fff;
 }
 
-.fn-call .btn-primary {
+.fn-cost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 24px 32px;
+}
+
+.fn-cost blockquote {
+  font-size: 21px;
+  line-height: 30px;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.fn-cost figcaption {
   flex: none;
+  font-size: 16px;
+  line-height: 23px;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.fn-cost b {
+  font-weight: 600;
+  color: #000;
+}
+
+/* Kenny and the button, then the three steps in a row (stacked on phones) */
+.fn-call {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px 32px;
+  padding: 28px 32px 32px;
+}
+
+.fn-call .btn-primary {
+  grid-area: 1 / 2;
+}
+
+.fn-call__steps {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(0, 0, 0, 0.09);
+  counter-reset: step;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.fn-call__steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  counter-increment: step;
+  text-wrap: balance;
+}
+
+.fn-call__steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--green);
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .fn-kenny {
@@ -1351,14 +1462,6 @@ form.fn-step {
   line-height: 23px;
   text-wrap: pretty;
   color: rgba(0, 0, 0, 0.65);
-}
-
-.fn-quotes {
-  padding-bottom: 92.7px;
-}
-
-.fn-final {
-  margin-top: 120px;
 }
 
 .fn-final__box {
@@ -1576,11 +1679,13 @@ form.fn-step {
 
 .fn-simple__body .h1 {
   font-size: clamp(36px, 5vw, 64px);
+  text-wrap: balance;
   line-height: 1.12;
 }
 
 .fn-simple__body .lead {
   --leadfit: off;
+  text-wrap: balance;
   margin-top: 20px;
 }
 
@@ -1627,6 +1732,562 @@ form.fn-step {
   position: absolute;
   inset: 120px 0 auto;
   font-weight: 500;
+}
+
+/* ---------- Our own booking calendar (/thank-you) ---------- */
+
+.cal {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  width: 100%;
+  max-width: 1080px;
+  margin-top: 40px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.07),
+    0 18px 40px -28px rgba(0, 0, 0, 0.22);
+  text-align: left;
+  letter-spacing: -0.02em;
+}
+
+.cal p {
+  --leadfit: off;
+}
+
+.cal button {
+  font-family: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.cal button:disabled {
+  cursor: default;
+}
+
+.cal :is(button, input, select):focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+.cal__info {
+  padding: 32px 28px;
+  background: var(--tint);
+}
+
+.cal__host {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cal__host img {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.cal__host strong,
+.cal__picked strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cal__host span,
+.cal__picked span {
+  display: block;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.cal__facts,
+.cal__do {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.cal__do {
+  padding-top: 26px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.cal__info li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.cal__info li svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+
+.cal__do li svg {
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--green);
+}
+
+.cal__main {
+  min-width: 0;
+  padding: 32px;
+  outline: none;
+}
+
+.cal__alert {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fff3d6;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.cal__pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 232px;
+  gap: 36px;
+}
+
+.cal__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+}
+
+.cal__bar h2 {
+  margin-right: auto;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.cal__bar button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tint);
+  color: #000;
+}
+
+.cal__bar button:disabled {
+  opacity: 0.35;
+}
+
+.cal__bar svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cal__prev svg {
+  rotate: 180deg;
+}
+
+.cal__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.cal__week--names {
+  margin-top: 16px;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.cal__day {
+  position: relative;
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #e4fbd5;
+  color: #000;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+
+.cal__day:disabled {
+  background: none;
+  color: rgba(0, 0, 0, 0.35);
+  font-weight: 400;
+}
+
+.cal__day.is-other:disabled {
+  color: rgba(0, 0, 0, 0.18);
+}
+
+.cal__day.is-today::after {
+  content: "";
+  position: absolute;
+  bottom: 7px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cal__day[aria-pressed="true"] {
+  background: #000;
+  color: #fff;
+}
+
+.cal__times h3 {
+  height: 40px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 40px;
+}
+
+.cal__list {
+  max-height: 340px;
+  margin: 8px -10px 0 -4px;
+  padding: 4px 10px 4px 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.cal__list h4 {
+  margin-bottom: 8px;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cal__list [role="group"] + [role="group"] {
+  margin-top: 18px;
+}
+
+.cal__slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cal__slots button,
+.cal__none button {
+  height: 46px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font-size: 15px;
+  font-weight: 500;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.cal__none {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (hover: hover) {
+  .cal__day:not(:disabled, [aria-pressed="true"]):hover,
+  .cal__slots button:hover,
+  .cal__none button:hover {
+    border-color: transparent;
+    background: var(--green);
+  }
+}
+
+.cal__wait {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 48px;
+}
+
+.cal__wait i {
+  height: 46px;
+  border-radius: 10px;
+  background: var(--tint);
+  animation: cal-wait 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes cal-wait {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.cal__zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 14px;
+}
+
+.cal__zone select {
+  max-width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* The second step: the chosen time, then the visitor's details */
+.cal__form {
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.cal__picked {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #e4fbd5;
+}
+
+.cal__picked i {
+  display: inline-block;
+  font-style: normal;
+}
+
+.cal__picked svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.cal__picked button {
+  flex: none;
+  height: 40px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cal__form h2,
+.cal--note h2 {
+  margin-top: 28px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cal__hint {
+  margin-top: 6px;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.cal__field {
+  position: relative;
+  margin-top: 18px;
+}
+
+.cal__field label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cal__field input {
+  width: 100%;
+  height: 52px;
+  padding: 0 46px 0 16px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.cal__field.is-wrong input {
+  border-color: #c62828;
+}
+
+.cal__ok {
+  position: absolute;
+  top: 45px;
+  right: 14px;
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.cal__error {
+  margin-top: 6px;
+  color: #b71c1c;
+  font-size: 14px;
+}
+
+.cal--note {
+  display: block;
+  max-width: 620px;
+  padding: 48px 32px;
+  text-align: center;
+}
+
+.cal--note svg {
+  width: 44px;
+  height: 44px;
+  margin-inline: auto;
+}
+
+.cal--note p {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.fn-when {
+  --leadfit: off;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: #e4fbd5;
+  font-size: 18px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.fn-when svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 1040px) {
+  .cal {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 680px;
+  }
+
+  .cal__info {
+    padding: 20px 24px;
+  }
+
+  .cal__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 16px;
+    font-size: 15px;
+  }
+
+  .cal__do {
+    display: none;
+  }
+
+  .cal__main {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .cal {
+    margin-top: 28px;
+  }
+
+  .cal__info,
+  .cal__main {
+    padding: 18px 16px;
+  }
+
+  .cal__pick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  /* Weeks that are over only push the times down */
+  .cal__week.is-past {
+    display: none;
+  }
+
+  .cal__week {
+    gap: 4px;
+  }
+
+  .cal__times h3 {
+    height: auto;
+    line-height: 1.4;
+  }
+
+  .cal__list {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .cal__slots,
+  .cal__wait {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cal__wait {
+    padding-top: 12px;
+  }
+
+  .cal__picked {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .cal__bar h2 {
+    font-size: 18px;
+  }
+
+  @media (max-width: 350px) {
+    .cal__slots,
+    .cal__wait {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal__wait i {
+    animation: none;
+  }
 }
 
 /* ---------- Sticky button (phones) ---------- */
@@ -1846,95 +2507,78 @@ form.fn-step {
     padding: 28px 22px 30px;
   }
 
-  .fn-call {
+  .fn-talk {
     width: calc(100% - 40px);
   }
 }
 
 @media (max-width: 640px) {
-  .fn-hero .fn-ticks,
-  .fn-hero .fn-proof {
+  .fn-hero .fn-ticks {
     display: none;
   }
 
-  .fn-keys {
-    display: flex;
-    justify-content: center;
-    gap: 26px;
-    margin-top: -10px; /* closer to the card than the headline is */
-  }
 
-  .fn-keys li {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 15px;
-    line-height: 22px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-  }
 
-  .fn-keys .fn-ticks__icon {
-    width: 22px;
-    height: 22px;
-  }
 
-  .fn-keys .fn-ticks__icon svg {
-    width: 12px;
-    height: 12px;
-  }
 
   /* One card in a row, full width, the picture a little smaller so four cards don't run on */
+  /* Where are you now: one card with four short rows. The pictures are for wider screens. */
   .fn-where {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 0;
     max-width: calc(100% - 32px);
     margin-top: 28px;
+    padding: 4px 18px;
+    border: 1px solid rgba(60, 120, 10, 0.14);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 6px 16px -12px rgba(16, 40, 0, 0.14);
   }
 
-  .fn-where .concern {
-    padding: 8px 8px 22px;
-    border-radius: 22px;
+  .fn-where .concern,
+  .fn-where .concern:hover {
+    padding: 16px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .fn-where .concern + .concern {
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
   }
 
   .fn-where .fn-scene {
-    height: 186px;
-    padding: 0;
-    border-radius: 16px;
-  }
-
-  .fn-where .fn-scene > * {
-    zoom: 0.9;
-  }
-
-  .fn-where .fn-window {
-    width: 256px;
+    display: none;
   }
 
   .fn-where__text {
-    padding: 18px 12px 0;
+    position: relative;
+    padding: 0 0 0 58px;
+  }
+
+  .fn-where__text h3 {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .fn-where__text svg {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    width: 42px;
+    height: 42px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--green);
   }
 
   .fn-where__text p {
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 21px;
     text-wrap: pretty;
-  }
-
-  /* Less air between the sections */
-  .fn .stats {
-    padding-top: 30px;
-  }
-
-  .fn .cases-section {
-    padding: 52px 0;
-  }
-
-  .fn .fn-starting {
-    padding: 52px 0 48px;
-  }
-
-  .fn .process {
-    padding: 52px 0 36px;
   }
 
   .fn .step:not(:last-child) {
@@ -1953,20 +2597,8 @@ form.fn-step {
     gap: 32px;
   }
 
-  .fn .pricing {
-    padding: 78px 0 56px; /* 30px of it is under the dark section's rounded corners */
-  }
-
   .fn .price-card {
     margin-top: 32px;
-  }
-
-  .fn .faq {
-    padding-top: 52px;
-  }
-
-  .fn .fn-final {
-    margin-top: 48px;
   }
 
   .process__after,
@@ -1989,11 +2621,54 @@ form.fn-step {
     line-height: 72px;
   }
 
+  .fn-cost,
   .fn-call {
+    border-radius: 24px;
+  }
+
+  .fn-cost {
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 22px 20px;
+  }
+
+  .fn-cost blockquote {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .fn-cost figcaption {
+    font-size: 15px;
+    line-height: 21px;
+  }
+
+  .fn-call {
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     padding: 24px 20px 20px;
+  }
+
+  .fn-call .btn-primary {
+    grid-area: auto;
+  }
+
+  .fn-call__steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-top: 20px;
+    font-size: 16px;
+  }
+
+  .fn-call__steps li {
+    gap: 12px;
+  }
+
+  .fn-call__steps li::before {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 14px;
   }
 
   .fn-call .btn-primary {
@@ -2057,7 +2732,8 @@ form.fn-step {
   }
 
   .fn-hero__title {
-    font-size: min(45px, calc((100vw - 40px) / 10.8));
+    font-size: min(54px, calc((100vw - 40px) / 7)); /* four lines */
+    line-height: 1.06;
   }
 
   .fn-ticks {
@@ -2100,8 +2776,13 @@ form.fn-step {
     gap: 8px;
     margin-top: 16px;
     padding-top: 14px;
-    font-size: 12.5px;
+    font-size: min(13px, 3.4vw);
+    letter-spacing: -0.02em;
     white-space: nowrap;
+  }
+
+  .fn-card__time {
+    font-size: min(14px, 3.7vw); /* one line */
   }
 
   .fn-proof__faces img {
@@ -2119,13 +2800,20 @@ form.fn-step {
     }
   }
 
+  @media (max-width: 350px) {
+    .fn-proof {
+      gap: 6px;
+    }
+
+    .fn-proof__faces img {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
   /* On a phone the bottom blur would sit over the form's fields and button */
   .site:has(.fn-hero) ~ .progressive-blur {
     display: none;
-  }
-
-  .fn-builds {
-    margin-top: 28px;
   }
 
   .fn-builds .h2 {
@@ -2255,8 +2943,8 @@ form.fn-step {
   }
 
   .fn-hero .fn-hero__inner {
-    gap: 44px;
-    padding-top: 36px;
+    gap: 32px;
+    padding-top: 8px;
   }
 
   .fn-card__body {
@@ -2293,14 +2981,7 @@ form.fn-step {
     padding-inline: 18px;
   }
 
-  .fn-keys {
-    gap: 16px;
-  }
 
-  .fn-keys li {
-    gap: 6px;
-    font-size: 13.5px;
-  }
 }
 
 /* ---------- Launch day: the boom ----------
@@ -2453,10 +3134,6 @@ form.fn-step {
 }
 
 /* ---------- Founder stories: every video, as cards ---------- */
-
-.fn-stories {
-  padding-bottom: 120px;
-}
 
 .fn-stories__grid {
   display: grid;
@@ -2666,12 +3343,8 @@ form.fn-step {
   }
 }
 
-/* One in a row; three stories, then the rest on a tap */
+/* One in a row */
 @media (max-width: 640px) {
-  .fn-stories {
-    padding-bottom: 52px;
-  }
-
   .fn-stories__grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
@@ -2743,15 +3416,15 @@ form.fn-step {
   height: 100%;
   min-height: 340px;
   padding: 40px;
-  border-radius: 20px; /* like the page's other cards, and inside the section's 30px */
-  background: linear-gradient(160deg, #1b1e19, #121311);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: 20px; /* like the page's other cards */
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(60, 120, 10, 0.14), 0 6px 16px -12px rgba(16, 40, 0, 0.14);
   transition: box-shadow 0.3s;
 }
 
 @media (hover: hover) {
   .fn-row li:hover figure {
-    box-shadow: inset 0 0 0 1px rgba(151, 252, 87, 0.45);
+    box-shadow: 0 0 0 1px rgba(60, 120, 10, 0.24), 0 12px 24px -16px rgba(16, 40, 0, 0.2);
   }
 }
 
@@ -2773,7 +3446,7 @@ form.fn-step {
   font-size: 14.5px;
   line-height: 20px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(0, 0, 0, 0.62);
 }
 
 .fn-row figcaption > img {
@@ -2794,7 +3467,7 @@ form.fn-step {
   font-size: 16px;
   line-height: 22px;
   font-weight: 600;
-  color: #fff;
+  color: #000;
 }
 
 /* The client's logo, level with the founder's photo */
@@ -2810,18 +3483,18 @@ form.fn-step {
   line-height: 24px;
   font-weight: 700;
   letter-spacing: -0.035em;
-  color: #fff;
+  color: #000;
   opacity: 0.8;
 }
 
 .fn-row__brand img {
   width: auto;
-  filter: brightness(0) invert(1);
+  filter: brightness(0);
 }
 
 .fn-row__brand .is-icon {
   border-radius: 8px;
-  filter: grayscale(1) invert(1); /* a dark tile: turned light, like Terravive's */
+  filter: grayscale(1); /* already a dark tile */
 }
 
 @media (max-width: 640px) {
@@ -3166,10 +3839,124 @@ form.fn-step {
   }
 }
 
-/* Phones: the black sections touch both edges of the screen, so their corners match the cards inside, not the wide 30px */
+/* ---------- Space between sections ---------- */
+
+/* One distance for the whole page. A section opens with it; one that ends at a change of background closes with it too. */
+.fn {
+  --gap: 110px;
+}
+
+@media (max-width: 1100px) {
+  .fn {
+    --gap: 88px;
+  }
+}
+
 @media (max-width: 640px) {
-  .fn .cases-section,
-  .fn .process {
-    border-radius: 20px;
+  .fn {
+    --gap: 56px;
+  }
+}
+
+.fn .stats,
+.fn .fn-stories,
+.fn .fn-quotes,
+.fn .faq {
+  padding-block: var(--gap) 0;
+}
+
+.fn .fn-starting,
+.fn .process,
+.fn .fn-pricing,
+.fn .fn-builds {
+  margin-top: 0;
+  padding-block: var(--gap);
+}
+
+.fn .fn-final {
+  margin-top: var(--gap);
+}
+
+/* The black sections run edge to edge with straight corners, so nothing is tucked under them */
+.fn .process,
+.fn .fn-builds {
+  border-radius: 0;
+}
+
+.fn .pricing__bg {
+  top: 0;
+}
+
+/* ---------- Phones: the hero's email field ----------
+   One title, one field, one button on a solid black block, wider than the text above it, so it can't get lost on the pale
+   page. No small print, so it never looks like a long form: after the email, the black card with the questions opens in the same place. (In the sheet, opened from the bottom bar, step 1 is a card.) */
+
+@media (max-width: 640px) {
+  .fn-hero .fn-sheet:not([open]) .fn-card {
+    width: auto;
+    margin-inline: -10px;
+  }
+
+  .fn-hero .fn-sheet:not([open]) .fn-card--start {
+    border-radius: 0;
+    background: none;
+    color: #000;
+
+    .fn-card__body {
+      padding: 0;
+    }
+
+    .fn-card__sub,
+    .fn-card__time {
+      display: none;
+    }
+
+    .fn-card__title {
+      font-size: min(28px, 7.2vw);
+    }
+
+    .fn-step {
+      padding: 26px 20px 20px;
+      color: #fff;
+      border-radius: 28px;
+      background: #0b0d0a;
+      animation: none;
+    }
+
+    form.fn-step .field {
+      margin-top: 18px;
+    }
+
+    .field__control {
+      height: 62px;
+      margin-top: 0;
+    }
+
+    form.fn-step .fn-step__nav {
+      margin-top: 10px;
+    }
+
+    .btn-primary--form {
+      height: 62px;
+      font-size: 19px;
+    }
+
+    .fn-proof {
+      justify-content: flex-start;
+      margin-top: 22px;
+      padding-left: 10px; /* in line with the heading: the block is 10px wider on each side */
+      padding-top: 0;
+      border-top: 0;
+      font-size: min(15px, 3.9vw);
+      color: rgba(0, 0, 0, 0.72);
+    }
+
+    .fn-proof b {
+      color: #000;
+    }
+
+    .fn-proof__faces img {
+      border-color: var(--bg);
+    }
   }
 }
