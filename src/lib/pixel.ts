@@ -5,6 +5,8 @@
  */
 export const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1682833620170599";
 
+const GA_ID = "G-SREVE2XLQ1";
+
 type Params = Record<string, string | number | boolean | undefined>;
 type Fbq = (command: "track" | "trackCustom", event: string, params?: Params, options?: { eventID: string }) => void;
 
@@ -50,6 +52,15 @@ export function attribution(): { utm?: Record<string, string>; fbc?: string } {
     return JSON.parse(sessionStorage.getItem(ATTRIBUTION) || "{}");
   } catch {
     return {};
+  }
+}
+
+/** A Google Analytics event. GA4 itself is loaded by the Tag Manager container (live site only). */
+export function trackGoogle(event: string, params?: Params) {
+  try {
+    (window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.("event", event, { ...params, send_to: GA_ID });
+  } catch {
+    // analytics never breaks the page
   }
 }
 

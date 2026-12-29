@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useRef } from "react";
 import { isFunnel } from "@/lib/funnel";
-import { PIXEL_ID, rememberAttribution, track, trackCustom } from "@/lib/pixel";
+import { PIXEL_ID, rememberAttribution, track, trackCustom, trackGoogle } from "@/lib/pixel";
 import { BOOKING_URL } from "./ui";
 
 // The calendar widget tells the page a booking went through with this message.
@@ -74,6 +74,7 @@ export function MetaPixel() {
       if (booked) return; // one booking, one event
       booked = true;
       track("Schedule", { content_name: "Free scope call" });
+      trackGoogle("schedule_call", { method: "Booking popup" });
     };
 
     document.addEventListener("click", onClick, { capture: true });

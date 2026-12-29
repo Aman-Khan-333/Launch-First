@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, ChevronRight, Mail } from "./icons";
 import { Select } from "./Select";
-import { attribution, track } from "@/lib/pixel";
+import { attribution, track, trackGoogle } from "@/lib/pixel";
 import { MeetCallButton, Pill } from "./ui";
 
 // Submissions are emailed to this inbox through FormSubmit (formsubmit.co). The very first submission makes
@@ -57,6 +57,7 @@ export function GetPricing() {
     // One id for the browser pixel and the CRM's server-side report, so Meta counts the lead once.
     const eventId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     track("Lead", { content_name: "Get pricing form", content_category: next.stage }, eventId);
+    trackGoogle("generate_lead", { form_name: "Get pricing form" });
     setErrorDetail("");
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);

@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { preconnect } from "react-dom";
-import { isFunnel } from "@/lib/funnel";
+import { isFunnel, withClick } from "@/lib/funnel";
 import { GoogleMeetLogo } from "./icons";
 import { BOOKING_URL } from "./ui";
 
@@ -36,6 +36,8 @@ function Modal() {
   const ref = useRef<HTMLDialogElement>(null);
   const [mounted, setMounted] = useState(false); // iframe added (preload or first open)
   const [loaded, setLoaded] = useState(false);
+  // Set once, when the calendar is added: a changed address would reload it
+  const calendar = useMemo(() => (mounted ? withClick(BOOKING_URL) : BOOKING_URL), [mounted]);
   const [open, setOpen] = useState(false); // drives the enter/exit animation
 
   // Preload
@@ -186,7 +188,7 @@ function Modal() {
           {mounted && (
             <iframe
               className={`booking__frame${loaded ? " is-loaded" : ""}`}
-              src={BOOKING_URL}
+              src={calendar}
               title="Book a free scope call"
               onLoad={() => setLoaded(true)}
             />

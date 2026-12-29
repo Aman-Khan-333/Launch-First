@@ -1,4 +1,4 @@
-import { attribution, rememberAttribution, track } from "./pixel";
+import { attribution, rememberAttribution, track, trackGoogle } from "./pixel";
 
 /**
  * The Meta ad funnel: /mvp (landing page with the lead form) -> /thank-you (calendar, or a note) -> /booked.
@@ -88,8 +88,14 @@ export function calendarUrl(base: string) {
     url.searchParams.set("email", s.email);
     if (s.phone) url.searchParams.set("phone", s.phone);
   }
+  return withClick(url);
+}
+
+/** Adds the ad click's tags to a calendar address, so the appointment in GHL keeps its source. */
+export function withClick(base: string | URL) {
+  const url = new URL(base);
   const { utm, fbc } = attribution();
-  for (const k of ["source", "medium", "campaign", "content"]) if (utm?.[k]) url.searchParams.set(`utm_${k}`, utm[k]);
+  for (const k of ["source", "medium", "campaign", "term", "content"]) if (utm?.[k]) url.searchParams.set(`utm_${k}`, utm[k]);
   const click = { fbp: cookie("_fbp"), fbc: cookie("_fbc") || fbc };
   for (const [k, v] of Object.entries(click)) if (v) url.searchParams.set(k, v);
   return url.toString();
@@ -157,6 +163,7 @@ export function sendLead(leadId: string) {
     if (read(LEAD_SENT)) return;
     write(LEAD_SENT, "1");
     track("Lead", { content_name: "MVP form" }, leadId);
+    trackGoogle("generate_lead", { form_name: "MVP form" });
   });
 }
 
@@ -174,5 +181,6 @@ export function sendSchedule(calendarOrigin: string) {
     write(BOOKING, null);
     write(BOOKED, "1");
     track("Schedule", { content_name: "Free scope call" }, id);
+    trackGoogle("schedule_call", { method: "MVP form" });
   });
 }
