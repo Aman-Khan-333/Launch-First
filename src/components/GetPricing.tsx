@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, ChevronRight, Mail } from "./icons";
 import { Select } from "./Select";
-import { attribution, track, trackGoogle } from "@/lib/pixel";
+import { attribution, isTest, track, trackGoogle } from "@/lib/pixel";
 import { MeetCallButton, Pill } from "./ui";
 
 // Submissions are emailed to this inbox through FormSubmit (formsubmit.co). The very first submission makes
@@ -77,7 +77,7 @@ export function GetPricing() {
       method: "POST",
       signal: controller.signal,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, stage, idea, event_id: eventId, page_url: window.location.href, utm, fbc }),
+      body: JSON.stringify({ name, email, stage, idea, event_id: eventId, page_url: window.location.href, utm, fbc, test: isTest() }),
     })
       .then((r) => r.ok)
       .catch(() => false);

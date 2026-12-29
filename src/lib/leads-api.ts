@@ -18,6 +18,10 @@ export function refuse(req: NextRequest): { error: string; status: number } | nu
   return null;
 }
 
+/** A test: the visitor's tab says so (/mvp/?test=1), or the request comes from the preview or a local copy. The leads API then saves everything, tags the contact "test" and tells Meta nothing. */
+export const testing = (req: NextRequest, b: Record<string, unknown>) =>
+  b.test === true || !ALLOWED[0].test(req.headers.get("origin") || "") ? { test: true } : {};
+
 /** Tracking only the server can see: the visitor's own IP and browser, and the Meta cookies. */
 export const visitor = (req: NextRequest, b: Record<string, unknown>) => ({
   utm: b.utm && typeof b.utm === "object" ? b.utm : undefined,

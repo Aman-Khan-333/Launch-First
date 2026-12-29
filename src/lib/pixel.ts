@@ -7,6 +7,10 @@ export const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "16828336201705
 
 const GA_ID = "G-SREVE2XLQ1";
 
+/** A test visit (/mvp/?test=1, see layout.tsx), or any site but the live one: saved in the CRM, never reported to Meta. */
+export const isTest = () =>
+  !!(window as Window & { lfTest?: boolean }).lfTest || !/(^|\.)launchfirst\.com$/.test(window.location.hostname);
+
 type Params = Record<string, string | number | boolean | undefined>;
 type Fbq = (command: "track" | "trackCustom", event: string, params?: Params, options?: { eventID: string }) => void;
 

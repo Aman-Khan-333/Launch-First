@@ -1,4 +1,4 @@
-import { attribution, rememberAttribution, track, trackGoogle } from "./pixel";
+import { attribution, isTest, rememberAttribution, track, trackGoogle } from "./pixel";
 
 /**
  * The Meta ad funnel: /mvp (landing page with the lead form) -> /thank-you (calendar, or a note) -> /booked.
@@ -10,7 +10,7 @@ export const STAGES = ["Just an idea", "A prototype (Lovable, Replit, Bolt…)",
 export const TIMELINES = ["Less than 30 days", "1–3 months", "3–6 months", "6+ months"] as const;
 export const BUDGETS = ["Under $4,000", "$4,000–$9,000", "$9,000–$25,000", "$25,000+"] as const;
 
-/** The form: email, name and phone, then three questions. The last one finishes it. */
+/** The form: email, name and phone, then three questions. The last one finishes it, or a launch date too far away. */
 export type Step = 1 | 2 | 3 | 4 | 5;
 export const LAST_STEP = 5;
 
@@ -41,11 +41,14 @@ export const checkDetail = {
   phone: (v: string) => (isPhone(v) ? undefined : "Please enter a valid phone number."),
 };
 
+/** Launching in 3 months or later: the form ends there, without asking the budget. */
+export const isTooLate = (a: Answers) => a.launch_timeline === TIMELINES[2] || a.launch_timeline === TIMELINES[3];
+
 /** Why someone is "not a fit": launching in 3 months or later, or under $4,000 (28 Dec 2026). */
 export const notFit = (a: Answers) =>
   [
     a.launch_timeline !== TIMELINES[0] && a.launch_timeline !== TIMELINES[1] && "timing",
-    (!a.budget || a.budget === BUDGETS[0]) && "budget",
+    (a.budget ? a.budget === BUDGETS[0] : !isTooLate(a)) && "budget",
   ].filter(Boolean) as string[];
 
 export const isQualified = (a: Answers) => notFit(a).length === 0;
@@ -159,6 +162,7 @@ export async function saveStep(
         _honey: who.honey,
         ...answers,
         event_id: leadId,
+        test: isTest(),
         page_url: `${window.location.origin}/mvp/`, // a save can run after /thank-you has opened
         utm,
         fbc,
@@ -200,6 +204,7 @@ export function trackStep(step: keyof typeof STEP_EVENTS) {
 
 /** Runs `send` once the Meta pixel exists (it loads after the page). Returns a cancel function. */
 function whenPixelReady(send: () => void) {
+  if (isTest()) return () => {}; // the pixel never loads
   const ready = () => typeof (window as Window & { fbq?: unknown }).fbq === "function";
   if (ready()) {
     send();
@@ -226,6 +231,23 @@ export function sendLead(leadId: string) {
 /** `id`: the event id of a booking made through /api/book, which the server has reported to Meta under the same id. */
 export const markBooked = (id?: string) => write(BOOKING, id || newId());
 
+export const CALL_MINUTES = 30;
+export const CALL_TITLE = "Free scope call with Launch First";
+export const CALL_NOTE = "The Google Meet link is in your confirmation email.";
+/** 20270101T183000Z, the way calendars write a time. */
+export const utcStamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, "");
+
+/** Links that put the booked call in the visitor's own calendar. */
+export function calendarLinks(start: string) {
+  const at = Date.parse(start);
+  const google = new URL("https://calendar.google.com/calendar/render?action=TEMPLATE");
+  google.searchParams.set("text", CALL_TITLE);
+  google.searchParams.set("dates", `${utcStamp(at)}/${utcStamp(at + CALL_MINUTES * 60_000)}`);
+  google.searchParams.set("details", CALL_NOTE);
+  google.searchParams.set("location", "Google Meet");
+  return { google: google.toString(), file: `/api/ics/?start=${encodeURIComponent(new Date(at).toISOString())}` };
+}
+
 export type Call = { start: string; timezone: string };
 export const saveCall = (c: Call) => write(CALL, JSON.stringify(c));
 export const readCall = (): Call | null => {
@@ -249,6 +271,7 @@ export async function bookCall(start_time: string, s: Session): Promise<{ ok: bo
         email: s.email,
         phone: s.phone,
         ...s.answers,
+        test: isTest(),
         page_url: `${window.location.origin}/thank-you/`,
         utm,
         fbc,

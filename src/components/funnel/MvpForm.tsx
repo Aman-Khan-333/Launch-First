@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  atMost, BUDGETS, captureClick, checkDetail as check, isQualified, LAST_STEP, newId, saveSession, saveStep, STAGES, TIMELINES, trackStep, type Answers, type Step,
+  atMost, BUDGETS, captureClick, checkDetail as check, isQualified, isTooLate, LAST_STEP, newId, saveSession, saveStep, STAGES, TIMELINES, trackStep, type Answers, type Step,
 } from "@/lib/funnel";
 import { silenceMeta } from "@/lib/pixel";
 import { ChevronRight } from "../icons";
@@ -37,6 +37,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
   const [answers, setAnswers] = useState<Answers>({});
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [test, setTest] = useState(false); // a visit opened with ?test=1 (layout.tsx)
   const heading = useRef<HTMLHeadingElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const honey = useRef("");
@@ -50,6 +51,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     // The button waits for this script (sooner, the browser would post the form itself, to an error page). Keep what was typed.
     const typed = document.querySelector<HTMLInputElement>("#fn-email")?.value;
     if (typed) setWho((w) => ({ ...w, email: w.email || typed }));
+    setTest(!!(window as Window & { lfTest?: boolean }).lfTest);
     setReady(true);
   }, [router]);
 
@@ -98,19 +100,19 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     if (busy || step < 3) return;
     const next = { ...answers, [QUESTIONS[step - 3].key]: value };
     setAnswers(next);
-    // Saved to the CRM as usual, but no Meta events for someone who is not a fit (a question still to come counts as fine)
-    silenceMeta(!isQualified({ launch_timeline: TIMELINES[0], budget: BUDGETS[1], ...next }));
-    if (step < LAST_STEP) {
+    // Launching too far away: done here, the budget would change nothing
+    if (step < LAST_STEP && !isTooLate(next)) {
       save(step, who, next);
       trackStep(step);
       go((step + 1) as Step);
       return;
     }
-    trackStep(LAST_STEP);
+    trackStep(step);
     setBusy(true);
     const qualified = isQualified(next);
+    silenceMeta(!qualified); // saved to the CRM as usual, but no Meta events for someone who is not a fit
     saveSession({ ...who, qualified, leadId: leadId.current, answers: next });
-    await save(LAST_STEP, who, next);
+    await save(step, who, next);
     router.push(`/thank-you/?fit=${qualified ? 1 : 0}`);
   };
 
@@ -137,6 +139,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
 
   return (
     <FormSheet>
+      {test && <p className="fn-test">Test mode: nothing goes to Meta or Google</p>}
       <div className={`fn-card${step === 1 ? " fn-card--start" : ""}`} id="start" ref={card}>
         <div className="fn-card__body">
           {question ? (

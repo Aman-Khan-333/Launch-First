@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { answersText, BUDGETS, isEmail, LAST_STEP, notFit, pick, TIMELINES } from "@/lib/funnel";
-import { clip, leadsApi, pause, refuse, visitor } from "@/lib/leads-api";
+import { answersText, BUDGETS, isEmail, isTooLate, LAST_STEP, notFit, pick, TIMELINES } from "@/lib/funnel";
+import { clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
 
 /**
  * Pricing-form leads to the CRM (GHL) through the leads API. The ingest key lives only here, on the
@@ -16,7 +16,7 @@ import { clip, leadsApi, pause, refuse, visitor } from "@/lib/leads-api";
 function funnelFields(b: Record<string, unknown>) {
   const launch_timeline = pick(b.launch_timeline, TIMELINES);
   const budget = pick(b.budget, BUDGETS);
-  const finished = b.step === LAST_STEP && !!budget;
+  const finished = (b.step === LAST_STEP && !!budget) || isTooLate({ launch_timeline });
   const reasons = notFit({ launch_timeline, budget });
   const qualified = finished && !reasons.length;
   return {
@@ -54,6 +54,7 @@ export async function POST(req: NextRequest) {
     page_url: clip(b.page_url, 500),
     ...visitor(req, b),
     ...(funnel ? funnelFields(b) : {}),
+    ...testing(req, b),
   };
 
   try {

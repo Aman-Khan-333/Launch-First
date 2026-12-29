@@ -4049,3 +4049,60 @@ form.fn-step {
   font-weight: 500;
   color: rgba(255, 255, 255, 0.72);
 }
+
+/* ---------- /booked: save the call in your own calendar ---------- */
+
+.fn-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.fn-save span {
+  margin-right: 4px;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.fn-save a {
+  padding: 10px 18px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 600;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.fn-save a:hover {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+@media (max-width: 480px) {
+  .fn-save span {
+    width: 100%;
+    margin: 0;
+  }
+
+  .fn-save a {
+    padding-inline: 14px; /* side by side on the smallest phones */
+  }
+}
+
+/* Only with ?test=1 */
+.fn-test {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #ffe08a;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: #000;
+}

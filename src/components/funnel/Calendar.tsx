@@ -3,13 +3,12 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { bookCall, checkDetail, markBooked, saveCall, trackStep, type Session } from "@/lib/funnel";
+import { bookCall, CALL_MINUTES, checkDetail, markBooked, saveCall, trackStep, type Session } from "@/lib/funnel";
 import { CalendarCheckIcon, Check, ChevronRight, ClockIcon, GoogleMeetLogo } from "../icons";
 
 type Slots = Record<string, string[]>; // "2026-12-30" -> the day's start times, exactly as the leads API sent them
 type Field = "name" | "email" | "phone";
 
-const CALL_MINUTES = 30;
 const BLOCK = 31; // the leads API lists up to 31 days per request
 const BLOCKS = 3; // how far ahead a visitor can look: about three months
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

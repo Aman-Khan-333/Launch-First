@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { answersText, isEmail, isPhone } from "@/lib/funnel";
-import { clip, leadsApi, pause, refuse, visitor } from "@/lib/leads-api";
+import { clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
 
 export const maxDuration = 60;
 
@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
     notes: answersText(b),
     page_url: clip(b.page_url, 500),
     ...visitor(req, b),
+    ...testing(req, b),
   };
 
   try {

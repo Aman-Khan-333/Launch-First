@@ -45,10 +45,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Google Tag Manager (GTM-P5MKJ333), first thing in the head as Google asks. The gtm.start event is what
             fires the container's page-view triggers; gtag() is kept for any tags that call it.
-            Loads on launchfirst.com only, so previews and local testing don't count as visits. */}
+            Loads on launchfirst.com only, so previews and local testing don't count as visits.
+            Before it: /mvp/?test=1 makes the rest of the visit (this tab) a test, with no Google or Meta at all, and
+            ?test=0 ends it. window.lfTest is read by isTest() in lib/pixel.ts and by the Meta pixel. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `if(/(^|\\.)launchfirst\\.com$/.test(location.hostname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-P5MKJ333');
+            __html: `(function(q,s){try{if(/^\\/mvp\\/?$/.test(location.pathname)){if(/[?&]test=1(&|$)/.test(q))s().setItem('lf_test','1');if(/[?&]test=0(&|$)/.test(q))s().removeItem('lf_test')}window.lfTest=s().getItem('lf_test')==='1'}catch(e){window.lfTest=/[?&]test=1(&|$)/.test(q)}})(location.search,function(){return sessionStorage});
+if(!window.lfTest&&/(^|\\.)launchfirst\\.com$/.test(location.hostname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-P5MKJ333');
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`,
           }}
         />
