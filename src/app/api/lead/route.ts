@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { BUDGETS, LAST_STEP, notFit, STAGES, TIMELINES } from "@/lib/funnel";
 
 /**
  * Pricing-form leads to the CRM (GHL) through the leads API. The ingest key lives only here, on the
@@ -11,6 +12,36 @@ const LEADS_API = "https://hybrid-leads-proxy-sable.vercel.app/api/lead";
 const ALLOWED = [/^https:\/\/(www\.)?launchfirst\.com$/, /^https:\/\/launch-first[\w-]*\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/];
 
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+
+/** One of the form's own answers, or nothing: free text never reaches the CRM fields. */
+const pick = (v: unknown, options: readonly string[]) => (typeof v === "string" && options.includes(v) ? v : "");
+
+/**
+ * The /mvp form saves after every step: step 1 creates the contact from the email alone, step 2 adds name and phone,
+ * steps 3-6 the answers (matched on email). The leads API reports a Lead to Meta only when it gets an event_id, so that
+ * is sent once: when a qualified visitor finishes. Its only field for the answers is `message`.
+ */
+function funnelFields(b: Record<string, unknown>) {
+  const stage = pick(b.stage, STAGES);
+  const launch_timeline = pick(b.launch_timeline, TIMELINES);
+  const budget = pick(b.budget, BUDGETS);
+  const finished = b.step === LAST_STEP && !!budget;
+  const reasons = notFit({ launch_timeline, budget });
+  const qualified = finished && !reasons.length;
+  return {
+    form_name: "MVP form (/mvp)",
+    phone: clip(b.phone, 40).replace(/[^\d+]/g, ""),
+    message: [
+      finished && `Fit: ${qualified ? "qualified" : `not qualified (${reasons.join(", ")})`}`,
+      stage && `Stage: ${stage}`,
+      launch_timeline && `Launch: ${launch_timeline}`,
+      budget && `Budget: ${budget}`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    event_id: qualified ? clip(b.event_id, 100) : "",
+  };
+}
 
 export async function POST(req: NextRequest) {
   const key = process.env.INGEST_KEY;
@@ -25,6 +56,9 @@ export async function POST(req: NextRequest) {
 
   const email = clip(b.email, 200);
   if (!email) return NextResponse.json({ ok: false, error: "email_required" }, { status: 400 });
+  const funnel = b.form === "mvp";
+  if (funnel && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
+    return NextResponse.json({ ok: false, error: "email_invalid" }, { status: 400 });
   const [first, ...rest] = clip(b.name, 160).split(/\s+/);
   const utm = b.utm && typeof b.utm === "object" ? b.utm : undefined;
 
@@ -42,15 +76,25 @@ export async function POST(req: NextRequest) {
     fbp: req.cookies.get("_fbp")?.value || "",
     client_ip: (req.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
     client_user_agent: req.headers.get("user-agent") || "",
+    ...(funnel ? funnelFields(b) : {}),
   };
 
-  try {
-    const res = await fetch(LEADS_API, {
+  const send = () =>
+    fetch(LEADS_API, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-ingest-key": key },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(15000),
     });
+
+  try {
+    let res = await send();
+    // The CRM failed or timed out: the leads API asks for one more try after a pause
+    if (funnel && res.status === 502) {
+      await new Promise((done) => setTimeout(done, 2000));
+      res = await send();
+    }
+    if (funnel && !res.ok) console.error(`MVP form: step ${b.step} not saved (${res.status})`);
     const json = await res.json().catch(() => ({}));
     return NextResponse.json({ ok: !!json.ok, error: json.error }, { status: res.status });
   } catch {

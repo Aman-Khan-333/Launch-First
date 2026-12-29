@@ -1,0 +1,93 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { testimonials } from "@/data/testimonials";
+import { Check } from "../icons";
+import { VideoCard } from "../Testimonials";
+import { SectionHeader } from "../ui";
+import { PlayerControls } from "./PlayerControls";
+
+// Everything here is said in the founder's video (public/captions/<name>.vtt). The quotes are word for word.
+// The first story leads: on wide screens it takes a whole row and shows its facts.
+const STORIES = [
+  {
+    name: "Dionis Taveras",
+    hook: ["Launched the app. Then ", "investors came calling."],
+    quote: "We got an offer to invest more than what we’re asking.",
+    facts: ["Paid jobs already processed, ahead of plan", "Approved on both app stores", "Several offers to buy the company already"],
+  },
+  {
+    name: "Todd Degner",
+    hook: ["Built the whole product. ", "Kept the equity."],
+    quote: "We’ve been able to bootstrap and build something that’s complete, and keep that equity and ownership in-house.",
+  },
+  {
+    name: "Godswill Peter",
+    hook: ["Skeptical at first. Now ", "ready for investors."],
+    quote: "I have something that I could put in front of even potential investors and say, look, this thing right here, it works.",
+  },
+  {
+    name: "Blake Wilson",
+    hook: ["So good, the ", "parent company copied it."],
+    quote: "My parent company has stolen a good few parts of my website and put it onto theirs.",
+  },
+  {
+    name: "Darin Chase",
+    hook: ["Left a slow dev team. Now ", "ships weekly."],
+    quote: "My expectations were not just met but exceeded.",
+  },
+  {
+    name: "Estelle Gonzales",
+    hook: ["From a paper napkin to ", "a live MVP."],
+    quote: "You could come up with multiple MVPs in a short amount of time.",
+  },
+  {
+    name: "Mike Turner",
+    hook: ["A fractional CTO’s ", "go-to build team."],
+    quote: "I can take on more projects now because Launch First is there to back me up.",
+  },
+].map((s) => ({ ...s, t: testimonials.find((t) => t.name === s.name)! }));
+
+/** Every founder's video as a card: the video, the hook, their words, who they are. One plays at a time, loaded on tap. */
+export function FounderVideo() {
+  const [playing, setPlaying] = useState<number | null>(null);
+
+  return (
+    <section className="fn-stories container">
+      <SectionHeader pill="Founder stories" title="Founders, in their own words" />
+      <ul className="fn-stories__grid">
+        {STORIES.map((s, i) => (
+          <VideoCard key={s.name} t={s.t} playing={playing === i} onPlay={() => setPlaying(i)} controls={(v) => <PlayerControls video={v} captions={!!s.t.captions} />}>
+            <div className="fn-story">
+              <h3>
+                {s.hook[0]}
+                <span className="fn-mark">{s.hook[1]}</span>
+              </h3>
+              <blockquote>“{s.quote}”</blockquote>
+              {s.facts && (
+                <ul className="fn-story__facts">
+                  {s.facts.map((f) => (
+                    <li key={f}>
+                      <span className="fn-ticks__icon">
+                        <Check />
+                      </span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="fn-story__who">
+                <Image src={s.t.thumb} alt="" width={96} height={96} sizes="96px" />
+                <span>
+                  <b>{s.name}</b>
+                  {s.t.role}
+                </span>
+              </div>
+            </div>
+          </VideoCard>
+        ))}
+      </ul>
+    </section>
+  );
+}

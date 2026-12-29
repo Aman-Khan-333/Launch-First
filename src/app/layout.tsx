@@ -14,6 +14,7 @@ import { facts } from "@/lib/site-facts";
 import "./globals.css";
 import "./pages.css";
 import "./stack.css";
+import "./funnel.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(facts.url),

@@ -37,7 +37,8 @@ export function rememberAttribution() {
     const prev = attribution();
     sessionStorage.setItem(ATTRIBUTION, JSON.stringify({
       utm: Object.keys(utm).length ? utm : prev.utm,
-      fbc: fbclid ? `fb.1.${Date.now()}.${fbclid}` : prev.fbc,
+      // The same click keeps its first timestamp, so every place that sends it sends the same id
+      fbc: fbclid && !prev.fbc?.endsWith(`.${fbclid}`) ? `fb.1.${Date.now()}.${fbclid}` : prev.fbc,
     }));
   } catch {
     // storage can be blocked; attribution is a nice-to-have

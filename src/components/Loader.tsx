@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { isFunnel } from "@/lib/funnel";
 
 // The whole sequence runs in CSS from the moment the page first paints, so it never waits for
 // JavaScript to download (that wait used to push back LCP and Speed Index on slow phones):
@@ -16,6 +18,22 @@ const STAGGER_MS = 60;
 const EXIT_MS = COLUMN_MS + STAGGER_MS * (COLUMNS - 1);
 
 export function Loader() {
+  // Ad visitors go straight to the page: no loading screen on the funnel. Only the first page of a visit counts.
+  const [skip] = useState(isFunnel(usePathname()));
+  return skip ? <NoLoader /> : <LoadingScreen />;
+}
+
+/** Tells the page it is in view at once, as the loading screen does when it lifts. */
+function NoLoader() {
+  useEffect(() => {
+    document.documentElement.classList.remove("is-loading");
+    window.dispatchEvent(new Event("loader:exit"));
+    window.dispatchEvent(new Event("loader:done"));
+  }, []);
+  return null;
+}
+
+function LoadingScreen() {
   const [done, setDone] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 

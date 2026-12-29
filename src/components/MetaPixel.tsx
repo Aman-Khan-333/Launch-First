@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useRef } from "react";
+import { isFunnel } from "@/lib/funnel";
 import { PIXEL_ID, rememberAttribution, track, trackCustom } from "@/lib/pixel";
 import { BOOKING_URL } from "./ui";
 
@@ -31,6 +32,7 @@ const labelOf = (el: Element) =>
  * - Contact when the email address is clicked
  * - BookCallClick when a "Book a call" button opens the calendar
  * - Click for every other button and link, with its label, link and section
+ * The ad funnel (/mvp, /thank-you, /booked) sends only PageView from here: its Lead and Schedule are in lib/funnel.ts.
  */
 export function MetaPixel() {
   const pathname = usePathname();
@@ -46,6 +48,7 @@ export function MetaPixel() {
   }, [pathname]);
 
   useEffect(() => {
+    if (isFunnel(pathname)) return;
     const onClick = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.("a[href], button");
       if (!el) return;

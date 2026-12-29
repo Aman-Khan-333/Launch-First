@@ -9,7 +9,7 @@ const AI_USER = /ChatGPT-User|Claude-User|Perplexity-User/i;
 // Building a search index or training data.
 const AI_CRAWLER = /OAI-SearchBot|GPTBot|Claude-SearchBot|ClaudeBot|PerplexityBot/i;
 // No text version: AI tools read the normal page or file.
-const NORMAL_ONLY = /^\/(terms|privacy|ai)(\/|$)|\.[a-z0-9]+$/i;
+const NORMAL_ONLY = /^\/(terms|privacy|ai|mvp|thank-you|booked)(\/|$)|\.[a-z0-9]+$/i;
 
 export function middleware(request: NextRequest) {
   const ua = request.headers.get("user-agent") ?? "";

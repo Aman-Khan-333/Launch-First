@@ -8,7 +8,7 @@ import { whenPageShows } from "@/lib/page-shows";
 // The first screen of every page is left out on purpose (FIRST_SCREEN): it sits under the loading screen, which
 // reveals it as the columns lift. Hiding it (opacity 0) until then makes Google count the headline, intro and
 // banner as painting late (after the JavaScript runs), which pushed LCP to about 3 s on phones.
-export const FIRST_SCREEN = ".hero, .cs-top, .legal__head";
+export const FIRST_SCREEN = ".hero, .cs-top, .legal__head, .fn-hero, .fn-simple";
 // Headings aren't listed: they blur in word by word instead (HeadingWords.tsx).
 const SELECTOR = [
   // shared section headers

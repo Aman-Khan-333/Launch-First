@@ -9,6 +9,7 @@ export function Process({
   title,
   lead = "A clear, low-risk path where the price and scope are settled before the build even starts.",
   steps,
+  children,
 }: {
   more?: boolean;
   /** The badge above the heading (guides pass their own) */
@@ -17,6 +18,8 @@ export function Process({
   lead?: React.ReactNode;
   /** A page's own steps (service pages); the 14-day steps by default */
   steps?: { title: string; body: string }[];
+  /** The ad page's button: under the lead, or after the steps once the section is stacked (one shows at a time) */
+  children?: React.ReactNode;
 }) {
   return (
     <section className="process" id="process" data-nav-dark>
@@ -38,8 +41,10 @@ export function Process({
               See how it works
             </PrimaryButton>
           )}
+          {children && <div className="process__beside">{children}</div>}
         </div>
         <ProcessTimeline steps={steps ? steps.map((st, i) => ({ n: `${String(i + 1).padStart(2, "0")}.`, ...st })) : processSteps} />
+        {children && <div className="process__after">{children}</div>}
       </div>
     </section>
   );

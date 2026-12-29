@@ -1,7 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
+import { isFunnel } from "@/lib/funnel";
 import { GoogleMeetLogo } from "./icons";
 import { BOOKING_URL } from "./ui";
 
@@ -21,6 +23,11 @@ const isBookingLink = (target: EventTarget | null) => {
  * booking link. By the time they click, it is usually ready. Data-saver visitors only load it on intent.
  */
 export function BookingModal() {
+  // The ad funnel has no booking links, and its calendar sits on /thank-you: don't load a second one behind it
+  return isFunnel(usePathname()) ? null : <Modal />;
+}
+
+function Modal() {
   // Open connections to the widget's servers early (cheap: no downloads until the preload starts)
   preconnect("https://cal.launchfirst.com");
   preconnect("https://stcdn.leadconnectorhq.com");

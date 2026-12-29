@@ -38,17 +38,23 @@ function pinCaptions(video: HTMLVideoElement) {
 }
 
 /** `playing` comes from the grid, which plays one video at a time: starting one puts the others back to their thumbnails. */
-function VideoCard({
+export function VideoCard({
   t,
   playing,
   onPlay,
   byName = false,
+  controls,
+  children,
 }: {
   t: VideoTestimonial;
   playing: boolean;
   onPlay: () => void;
   /** Name and role instead of the "Delivered in" heading (service pages, which make no delivery-time claims) */
   byName?: boolean;
+  /** The page's own controls over the video, in place of the browser's (the ad page) */
+  controls?: (video: React.RefObject<HTMLVideoElement | null>) => React.ReactNode;
+  /** What goes under the video, in place of the heading and quote (the ad page) */
+  children?: React.ReactNode;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [caption, setCaption] = useState<string[]>([]);
@@ -134,7 +140,7 @@ function VideoCard({
               className="v-card__video"
               src={t.video}
               poster={t.thumb}
-              controls
+              controls={!controls}
               autoPlay
               playsInline
               onTimeUpdate={intro ? (e) => setTime(e.currentTarget.currentTime) : undefined}
@@ -148,6 +154,7 @@ function VideoCard({
                 ))}
               </div>
             )}
+            {controls?.(videoRef)}
             {intro > 0 && (
               <div className={`v-intro${introOn ? " is-on" : ""}`} aria-hidden="true">
                 <span className="v-intro__label">
@@ -175,7 +182,7 @@ function VideoCard({
           </button>
         )}
       </div>
-      {byName ? (
+      {children ? null : byName ? (
         <h3 className="v-card__title">
           {t.name}
           <span className="v-card__role">{t.role}</span>
@@ -183,7 +190,7 @@ function VideoCard({
       ) : (
         <h3 className="v-card__title">{headingOf(t)}</h3>
       )}
-      <p className="v-card__quote">{t.quote}</p>
+      {children ?? <p className="v-card__quote">{t.quote}</p>}
     </li>
   );
 }
