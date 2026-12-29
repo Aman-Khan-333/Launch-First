@@ -2,11 +2,11 @@ import Image from "next/image";
 import { Check } from "../icons";
 
 /** Logo only. It opens the homepage in a new tab, so a half-filled form isn't lost. */
-export function FunnelHeader() {
+export function FunnelHeader({ white = false }: { white?: boolean }) {
   return (
     <header className="fn-header container">
       <a href="/" target="_blank" aria-label="Launch First homepage">
-        <Image src="/images/logo-black-474.png" alt="" width={474} height={82} sizes="170px" priority />
+        <Image src={white ? "/images/logo-white-474.png" : "/images/logo-black-474.png"} alt="" width={474} height={82} sizes="170px" priority />
       </a>
     </header>
   );

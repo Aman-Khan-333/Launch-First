@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { calendarUrl, markBooked, readSession, sendLead, type Session } from "@/lib/funnel";
+import { calendarUrl, markBooked, readSession, sendLead, trackStep, type Session } from "@/lib/funnel";
 import { BOOKING_URL } from "../ui";
 import { Calendar } from "./Calendar";
 import { Ticks } from "./FunnelParts";
@@ -73,7 +73,7 @@ export function ThankYou() {
       {backup ? (
         <div className="fn-calendar">
           {!loaded && <p role="status">Loading the calendar…</p>}
-          <iframe src={backup} title="Pick a time for your scope call" onLoad={() => setLoaded(true)} />
+          <iframe src={backup} title="Pick a time for your scope call" onLoad={() => { setLoaded(true); trackStep("calendar"); }} />
         </div>
       ) : (
         <Calendar session={session} onDown={useBackup} />

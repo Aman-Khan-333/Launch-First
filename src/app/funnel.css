@@ -1386,6 +1386,11 @@ form.fn-step {
   color: #000;
 }
 
+.fn-kenny p.fn-kenny__role {
+  font-weight: 600;
+  color: #000;
+}
+
 /* Kenny and the button, then the three steps in a row (stacked on phones) */
 .fn-call {
   display: grid;
@@ -3959,4 +3964,88 @@ form.fn-step {
       border-color: var(--bg);
     }
   }
+}
+
+/* ---------- The black hero ----------
+   HERO = "dark" in mvp/page.tsx. Everything here hangs on .fn-hero--dark, so the light hero is untouched. */
+
+.fn-hero--dark {
+  border-radius: 0;
+  background: #080a07;
+  color: #fff;
+}
+
+.fn-hero--dark .hero__glow {
+  opacity: 0.6;
+}
+
+/* The promise is green itself: a highlighter stroke behind white letters would be unreadable */
+.fn-hero--dark .fn-mark {
+  background: none;
+  color: var(--green);
+}
+
+.fn-hero--dark .fn-hero__lead {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.fn-hero--dark .fn-ticks__icon {
+  color: #000;
+}
+
+/* A step lighter than the hero, so the card still has an edge */
+.fn-hero--dark .fn-card {
+  background: #191e17;
+}
+
+.fn-hero--dark .fn-proof__faces img {
+  border-color: #191e17;
+}
+
+@media (min-width: 641px) and (max-width: 1100px) {
+  .fn-hero--dark .fn-hero__br {
+    display: inline;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Just the title, the field and the button, straight on the black: they are the brightest things on the screen */
+  .fn-hero--dark .fn-sheet:not([open]) .fn-card--start {
+    margin-inline: 0;
+    background: none;
+
+    .fn-step {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    .fn-proof {
+      padding-left: 0;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .fn-proof b {
+      color: #fff;
+    }
+
+    .fn-proof__faces img {
+      border-color: #080a07;
+    }
+  }
+}
+
+/* ---------- All text shows straight away ----------
+   The line, the numbers and the launch-day boom still follow the scroll; the words are never dimmed. */
+
+.fn .step__content {
+  opacity: 1;
+}
+
+/* Beside the back button while the last answer is saved */
+.fn-step__wait {
+  align-self: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
 }

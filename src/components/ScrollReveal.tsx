@@ -8,7 +8,8 @@ import { whenPageShows } from "@/lib/page-shows";
 // The first screen of every page is left out on purpose (FIRST_SCREEN): it sits under the loading screen, which
 // reveals it as the columns lift. Hiding it (opacity 0) until then makes Google count the headline, intro and
 // banner as painting late (after the JavaScript runs), which pushed LCP to about 3 s on phones.
-export const FIRST_SCREEN = ".hero, .cs-top, .legal__head, .fn-hero, .fn-simple";
+// The ad page (.fn) is left out whole: visitors scroll it fast, and must never meet a half-empty screen.
+export const FIRST_SCREEN = ".hero, .cs-top, .legal__head, .fn, .fn-simple";
 // Headings aren't listed: they blur in word by word instead (HeadingWords.tsx).
 const SELECTOR = [
   // shared section headers
@@ -113,7 +114,7 @@ export function ScrollReveal() {
 
     // Sections with their own choreographed sequence (timings live in CSS); the general reveal skips them.
     const SEQUENCED = [".stats", ".approach", ".process"];
-    const sequenced = SEQUENCED.map((s) => document.querySelector<HTMLElement>(s)).filter((s): s is HTMLElement => !!s);
+    const sequenced = SEQUENCED.map((s) => document.querySelector<HTMLElement>(s)).filter((s): s is HTMLElement => !!s && !s.closest(FIRST_SCREEN));
     // The case studies live inside .process but reveal on their own as they scroll in.
     const els = [...document.querySelectorAll<HTMLElement>(SELECTOR)].filter(
       (el) => (!sequenced.some((s) => s.contains(el)) || el.closest(".cases")) && !el.closest(FIRST_SCREEN),

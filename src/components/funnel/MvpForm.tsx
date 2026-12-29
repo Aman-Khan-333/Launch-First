@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  atMost, BUDGETS, captureClick, checkDetail as check, isQualified, LAST_STEP, newId, saveSession, saveStep, STAGES, TIMELINES, type Answers, type Step,
+  atMost, BUDGETS, captureClick, checkDetail as check, isQualified, LAST_STEP, newId, saveSession, saveStep, STAGES, TIMELINES, trackStep, type Answers, type Step,
 } from "@/lib/funnel";
 import { silenceMeta } from "@/lib/pixel";
 import { ChevronRight } from "../icons";
@@ -47,7 +47,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
   useEffect(() => {
     captureClick();
     router.prefetch("/thank-you/");
-    // OK waits for this script (sooner, the browser would post the form itself, to an error page). Keep what was typed.
+    // The button waits for this script (sooner, the browser would post the form itself, to an error page). Keep what was typed.
     const typed = document.querySelector<HTMLInputElement>("#fn-email")?.value;
     if (typed) setWho((w) => ({ ...w, email: w.email || typed }));
     setReady(true);
@@ -90,6 +90,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     leadId.current ||= newId();
     setWho(person);
     save(step, person, answers);
+    trackStep(step);
     go((step + 1) as Step);
   };
 
@@ -101,9 +102,11 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     silenceMeta(!isQualified({ launch_timeline: TIMELINES[0], budget: BUDGETS[1], ...next }));
     if (step < LAST_STEP) {
       save(step, who, next);
+      trackStep(step);
       go((step + 1) as Step);
       return;
     }
+    trackStep(LAST_STEP);
     setBusy(true);
     const qualified = isQualified(next);
     saveSession({ ...who, qualified, leadId: leadId.current, answers: next });
@@ -160,20 +163,12 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
                   </li>
                 ))}
               </ul>
-              {/* A tap on an answer moves on by itself; OK is for someone who came back and keeps the answer they gave */}
+              {/* A tap on an answer moves on by itself, so there is only a way back */}
               <div className="fn-step__nav">
                 {back}
-                <button
-                  type="button"
-                  className="btn-primary btn-primary--form"
-                  disabled={busy || !answers[question.key]}
-                  onClick={() => onAnswer(answers[question.key]!)}
-                >
-                  <span className="btn-primary__icon">
-                    <ChevronRight />
-                  </span>
-                  <span className="btn-primary__label">{busy ? "One moment…" : "OK"}</span>
-                </button>
+                <span className="fn-step__wait" role="status">
+                  {busy && "One moment…"}
+                </span>
               </div>
             </div>
           ) : (
@@ -227,7 +222,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
                   <span className="btn-primary__icon">
                     <ChevronRight />
                   </span>
-                  <span className="btn-primary__label">{step === 1 ? "Book my free call" : "OK"}</span>
+                  <span className="btn-primary__label">{step === 1 ? "Book my free call" : "Next"}</span>
                 </button>
               </div>
               {step === 1 && <p className="fn-card__time">Takes 30 seconds, then pick your time.</p>}

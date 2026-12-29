@@ -62,6 +62,7 @@ export type Session = {
 };
 const SESSION = "lf_funnel";
 const LEAD_SENT = "lf_lead_sent";
+const STEPS_SENT = "lf_steps_sent"; // form steps already reported to Google Analytics
 const BOOKING = "lf_booking"; // a booking just went through and its Schedule hasn't been sent yet
 const BOOKED = "lf_booked"; // a booking in this session has been reported
 const CALL = "lf_call"; // the call time picked on /thank-you, shown on /booked
@@ -172,6 +173,28 @@ export async function saveStep(
 /** Waits for a save, but never keeps the visitor longer than `ms`; a slow save still finishes in the background. */
 export const atMost = (ms: number, work: Promise<unknown>) =>
   Promise.race([work, new Promise((done) => window.setTimeout(done, ms))]);
+
+/* ---------- Where people stop ---------- */
+
+const STEP_EVENTS = {
+  1: "mvp_step_1_email",
+  2: "mvp_step_2_contact",
+  3: "mvp_step_3_stage",
+  4: "mvp_step_4_timeline",
+  5: "mvp_step_5_budget",
+  calendar: "mvp_calendar_seen",
+} as const;
+
+/**
+ * A finished form step, or the calendar on screen: once per session, to Google Analytics only. Never to Meta, which hears
+ * about a Lead and a Schedule and nothing in between. No answers or contact details go along.
+ */
+export function trackStep(step: keyof typeof STEP_EVENTS) {
+  const sent = (read(STEPS_SENT) ?? "").split(",");
+  if (sent.includes(String(step))) return;
+  write(STEPS_SENT, [...sent, step].filter(Boolean).join(","));
+  trackGoogle(STEP_EVENTS[step], { form_name: "MVP form" });
+}
 
 /* ---------- Conversions ---------- */
 

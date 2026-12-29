@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { bookCall, checkDetail, markBooked, saveCall, type Session } from "@/lib/funnel";
+import { bookCall, checkDetail, markBooked, saveCall, trackStep, type Session } from "@/lib/funnel";
 import { CalendarCheckIcon, Check, ChevronRight, ClockIcon, GoogleMeetLogo } from "../icons";
 
 type Slots = Record<string, string[]>; // "2026-12-30" -> the day's start times, exactly as the leads API sent them
@@ -104,6 +104,7 @@ export function Calendar({ session, onDown }: { session: Session; onDown: () => 
         setDay(pick);
         setMonth(pick?.slice(0, 7) ?? (at.slice(0, 7) || from.slice(0, 7)));
         setLoading(false);
+        trackStep("calendar");
       } catch {
         if (id === run.current) onDown();
       }

@@ -93,12 +93,16 @@ const faqs = [
   },
 ];
 
+// Which hero the page opens with. "light" is the one that went live on 29 Dec 2026, kept as it was; "dark" is the black one.
+const HERO: "light" | "dark" = "dark";
+
 export default function MvpPage() {
+  const dark = (HERO as string) === "dark";
   return (
     <main className="fn">
-      <section className="fn-hero">
+      <section className={dark ? "fn-hero fn-hero--dark" : "fn-hero"}>
         <HeroGlow />
-        <FunnelHeader />
+        <FunnelHeader white={dark} />
         <div className="fn-hero__inner container">
           <div className="fn-hero__text">
             <h1 className="h1 fn-hero__title">
@@ -232,6 +236,7 @@ export default function MvpPage() {
               <Image src="/images/team/kenny.jpg" alt="Kenny from Launch First" width={160} height={160} />
               <div>
                 <h3>Book a call with Kenny</h3>
+                <p className="fn-kenny__role">Business Development Manager</p>
                 <p>A free 30-minute MVP scope call on Google Meet.</p>
               </div>
             </div>
