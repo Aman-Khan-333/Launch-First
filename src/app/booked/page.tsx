@@ -3,9 +3,13 @@ import { Booked } from "@/components/funnel/Booked";
 import { CallTime } from "@/components/funnel/CallTime";
 import { FunnelFooter, FunnelHeader, Ticks } from "@/components/funnel/FunnelParts";
 import { HeroGlow } from "@/components/HeroGlow";
+import { FUNNEL_SHARE_IMAGE, pageMeta } from "@/lib/meta";
 
 // After a booking in the calendar on /thank-you. Not for search engines.
-export const metadata: Metadata = { title: "You’re booked | Launch First", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  ...pageMeta({ title: "You’re booked | Launch First", description: "Your free scope call is booked.", path: "/booked", image: FUNNEL_SHARE_IMAGE }),
+  robots: { index: false, follow: false },
+};
 
 export default function BookedPage() {
   return (

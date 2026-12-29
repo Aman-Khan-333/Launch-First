@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { testimonials } from "@/data/testimonials";
+import { adPageFounders, testimonials } from "@/data/testimonials";
 import { Check } from "../icons";
 import { VideoCard } from "../Testimonials";
 import { SectionHeader } from "../ui";
@@ -16,6 +16,21 @@ const STORIES = [
     hook: ["Launched the app. Then ", "investors came calling."],
     quote: "We got an offer to invest more than what we’re asking.",
     facts: ["Paid jobs already processed, ahead of plan", "Approved on both app stores", "Several offers to buy the company already"],
+  },
+  {
+    name: "Chris Prouty",
+    hook: ["Lovable for a hobby. ", "Not for a business."],
+    quote: "While vibe coding is great to create proofs of concept or mockups, once you try to sell it, things start to fall apart.",
+  },
+  {
+    name: "Ide Ehigiato",
+    hook: ["AI can write code. ", "They got the vision."],
+    quote: "You can get AI to code for you these days. But you really want the human element.",
+  },
+  {
+    name: "Jason Hole",
+    hook: ["From a pub idea to ", "the App Store."],
+    quote: "It’s going to be a two-week sprint… this will be delivered on this date, which 99% of the time it was delivered.",
   },
   {
     name: "Todd Degner",
@@ -47,7 +62,50 @@ const STORIES = [
     hook: ["A fractional CTO’s ", "go-to build team."],
     quote: "I can take on more projects now because they’re there to back me up.",
   },
-].map((s) => ({ ...s, t: testimonials.find((t) => t.name === s.name)! }));
+].map((s) => ({ ...s, t: [...testimonials, ...adPageFounders].find((t) => t.name === s.name)! }));
+
+function Story({ s, playing, onPlay }: { s: (typeof STORIES)[number]; playing: boolean; onPlay: () => void }) {
+  return (
+    <VideoCard t={s.t} playing={playing} onPlay={onPlay} controls={(v) => <PlayerControls video={v} captions={!!s.t.captions} />}>
+      <div className="fn-story">
+        <h3>
+          {s.hook[0]}
+          <span className="fn-mark">{s.hook[1]}</span>
+        </h3>
+        <blockquote>“{s.quote}”</blockquote>
+        {s.facts && (
+          <ul className="fn-story__facts">
+            {s.facts.map((f) => (
+              <li key={f}>
+                <span className="fn-ticks__icon">
+                  <Check />
+                </span>
+                {f}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="fn-story__who">
+          <Image src={s.t.thumb} alt="" width={96} height={96} sizes="96px" />
+          <span>
+            <b>{s.name}</b>
+            {s.t.role}
+          </span>
+        </div>
+      </div>
+    </VideoCard>
+  );
+}
+
+/** One founder's video on its own, for the thank-you note: the first story. */
+export function OneFounder() {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <ul className="fn-stories__grid">
+      <Story s={STORIES[0]} playing={playing} onPlay={() => setPlaying(true)} />
+    </ul>
+  );
+}
 
 /** Every founder's video as a card: the video, the hook, their words, who they are. One plays at a time, loaded on tap. */
 export function FounderVideo() {
@@ -58,34 +116,7 @@ export function FounderVideo() {
       <SectionHeader pill="Founder stories" title="Founders, in their own words" />
       <ul className="fn-stories__grid">
         {STORIES.map((s, i) => (
-          <VideoCard key={s.name} t={s.t} playing={playing === i} onPlay={() => setPlaying(i)} controls={(v) => <PlayerControls video={v} captions={!!s.t.captions} />}>
-            <div className="fn-story">
-              <h3>
-                {s.hook[0]}
-                <span className="fn-mark">{s.hook[1]}</span>
-              </h3>
-              <blockquote>“{s.quote}”</blockquote>
-              {s.facts && (
-                <ul className="fn-story__facts">
-                  {s.facts.map((f) => (
-                    <li key={f}>
-                      <span className="fn-ticks__icon">
-                        <Check />
-                      </span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="fn-story__who">
-                <Image src={s.t.thumb} alt="" width={96} height={96} sizes="96px" />
-                <span>
-                  <b>{s.name}</b>
-                  {s.t.role}
-                </span>
-              </div>
-            </div>
-          </VideoCard>
+          <Story key={s.name} s={s} playing={playing === i} onPlay={() => setPlaying(i)} />
         ))}
       </ul>
     </section>

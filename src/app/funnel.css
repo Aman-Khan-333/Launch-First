@@ -2949,7 +2949,7 @@ form.fn-step {
 
   .fn-hero .fn-hero__inner {
     gap: 32px;
-    padding-top: 8px;
+    padding-top: 24px; /* air between the logo and the heading */
   }
 
   .fn-card__body {
@@ -3343,8 +3343,9 @@ form.fn-step {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .fn-stories .v-card:first-child {
-    grid-column: 1 / -1;
+  .fn-stories .v-card:first-child,
+  .fn-stories .v-card:last-child:nth-child(even) {
+    grid-column: 1 / -1; /* the last one too when it would sit alone */
   }
 }
 
@@ -4105,4 +4106,42 @@ form.fn-step {
   font-weight: 600;
   text-align: center;
   color: #000;
+}
+
+/* ---------- Phones: how long it takes, under the button ---------- */
+
+@media (max-width: 640px) {
+  .fn-hero .fn-sheet:not([open]) .fn-card--start .fn-card__time {
+    display: block;
+    margin-top: 12px;
+  }
+}
+
+/* ---------- The thank-you note: a founder's video and something to read ---------- */
+
+.fn .fn-meanwhile {
+  width: 100%;
+  padding-block: 64px 0;
+}
+
+.fn-meanwhile h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.fn-meanwhile .fn-stories__grid {
+  text-align: left;
+}
+
+.fn-meanwhile .btn-primary {
+  margin-top: 32px;
+}
+
+@media (max-width: 640px) {
+  .fn .fn-meanwhile {
+    padding-top: 48px;
+  }
 }

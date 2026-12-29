@@ -3,8 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { calendarUrl, markBooked, readSession, sendLead, trackStep, type Session } from "@/lib/funnel";
-import { BOOKING_URL } from "../ui";
+import { BOOKING_URL, PrimaryButton } from "../ui";
 import { Calendar } from "./Calendar";
+import { OneFounder } from "./FounderVideo";
 import { Ticks } from "./FunnelParts";
 
 const CALENDAR_ORIGIN = new URL(BOOKING_URL).origin;
@@ -61,6 +62,12 @@ export function ThankYou() {
             "Reply to it anytime with questions",
           ]}
         />
+        {/* Something to do next. Same tab on purpose: a new one would forget that Meta must hear nothing (silenceMeta) */}
+        <section className="fn-stories fn-meanwhile">
+          <h2>While you wait, meet a founder we built for</h2>
+          <OneFounder />
+          <PrimaryButton href="/blog/mvp-development-process/">How an MVP gets built</PrimaryButton>
+        </section>
       </div>
     );
 

@@ -22,6 +22,9 @@ export type VideoTestimonial = {
   introSeconds?: number;
 };
 
+/** What a video card needs to play. The rest is only for pages that show the "Delivered in" heading. */
+export type FounderClip = Pick<VideoTestimonial, "name" | "role" | "thumb" | "video" | "captions" | "introSeconds">;
+
 export const headingOf = (t: VideoTestimonial) => `${t.industry} ${t.type} Delivered in ${t.delivered}`;
 
 // Quotes are the founders' own words from their recorded interviews (fillers removed, agency name left out).
@@ -131,5 +134,31 @@ export const testimonials: VideoTestimonial[] = [
     captions: "/captions/todd-degner.vtt",
     name: "Todd Degner",
     role: "Founder, Terravive",
+  },
+];
+
+// Founders shown on the ad page only (/mvp): no delivery time is known for these, so they stay out of the list above.
+export const adPageFounders: FounderClip[] = [
+  {
+    // Role as said in the video: "a fractional chief growth officer". No company is named.
+    name: "Chris Prouty",
+    role: "Fractional Chief Growth Officer",
+    thumb: "/images/testimonials/chris-prouty.jpg",
+    video: "/videos/chris-prouty.mp4",
+    captions: "/captions/chris-prouty.vtt",
+  },
+  {
+    name: "Ide Ehigiato",
+    role: "Founder, Wedding Realm",
+    thumb: "/images/testimonials/ide-ehigiato.jpg",
+    video: "/videos/ide-ehigiato.mp4",
+    captions: "/captions/ide-ehigiato.vtt",
+  },
+  {
+    name: "Jason Hole",
+    role: "Founder, Herd",
+    thumb: "/images/testimonials/jason-hole.jpg",
+    video: "/videos/jason-hole.mp4",
+    captions: "/captions/jason-hole.vtt",
   },
 ];

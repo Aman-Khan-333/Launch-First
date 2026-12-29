@@ -10,12 +10,21 @@ export const SHARE_IMAGE = {
   alt: "Launch First: MVP development for startups. Fixed price, $4,000 to $9,000.",
 };
 
+/** The ad pages (/mvp, /thank-you, /booked): no price range, so nothing argues with the one price on /mvp. */
+export const FUNNEL_SHARE_IMAGE = {
+  url: "/images/og/launch-first-mvp-og.png",
+  width: 1200,
+  height: 630,
+  alt: "Launch First: we’ll build your MVP. Live in 14 days, or we work free.",
+};
+
 export function pageMeta({
   title,
   description,
   path,
   type = "website",
   updated,
+  image = SHARE_IMAGE,
 }: {
   title: string;
   description: string;
@@ -23,6 +32,7 @@ export function pageMeta({
   type?: "website" | "article";
   /** YYYY-MM-DD, guides only */
   updated?: string;
+  image?: typeof SHARE_IMAGE;
 }): Metadata {
   return {
     title,
@@ -34,9 +44,9 @@ export function pageMeta({
       url: slashed(path),
       siteName: "Launch First",
       locale: "en_US",
-      images: [SHARE_IMAGE],
+      images: [image],
       ...(type === "article" ? { type: "article", modifiedTime: updated } : { type: "website" }),
     },
-    twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE.url] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }

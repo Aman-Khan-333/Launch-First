@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { headingOf, testimonials as allTestimonials, type VideoTestimonial } from "@/data/testimonials";
+import { headingOf, testimonials as allTestimonials, type FounderClip, type VideoTestimonial } from "@/data/testimonials";
 import { MeetCallButton, SectionHeader } from "./ui";
 
 function PlayIcon() {
@@ -46,7 +46,8 @@ export function VideoCard({
   controls,
   children,
 }: {
-  t: VideoTestimonial;
+  /** The "Delivered in" heading and the quote need the full testimonial; with `children`, the clip is enough */
+  t: VideoTestimonial | FounderClip;
   playing: boolean;
   onPlay: () => void;
   /** Name and role instead of the "Delivered in" heading (service pages, which make no delivery-time claims) */
@@ -188,9 +189,9 @@ export function VideoCard({
           <span className="v-card__role">{t.role}</span>
         </h3>
       ) : (
-        <h3 className="v-card__title">{headingOf(t)}</h3>
+        <h3 className="v-card__title">{headingOf(t as VideoTestimonial)}</h3>
       )}
-      {children ?? <p className="v-card__quote">{t.quote}</p>}
+      {children ?? <p className="v-card__quote">{(t as VideoTestimonial).quote}</p>}
     </li>
   );
 }

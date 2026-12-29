@@ -16,7 +16,7 @@ import { Process } from "@/components/Process";
 import { PrimaryButton, SectionHeader } from "@/components/ui";
 import { homeFaqs } from "@/data/faqs";
 import { testimonials } from "@/data/testimonials";
-import { pageMeta } from "@/lib/meta";
+import { FUNNEL_SHARE_IMAGE, pageMeta } from "@/lib/meta";
 
 // Landing page for Meta ads (spec: "LaunchFirst /mvp ad funnel", 27 Dec 2026). Paid traffic only: noindex, not in the
 // sitemap and not linked from the site. No menu, no way out but Privacy and Terms; every button goes to the form card.
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     title: "Your MVP, Live in 14 Days | Launch First",
     description: "A working MVP live in 14 days, at one fixed price agreed before any code. You own 100% of the code.",
     path: "/mvp",
+    image: FUNNEL_SHARE_IMAGE,
   }),
   robots: { index: false, follow: false },
 };
