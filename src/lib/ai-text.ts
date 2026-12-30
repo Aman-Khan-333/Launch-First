@@ -5,7 +5,7 @@ import { homeFaqs } from "@/data/faqs";
 import { processSteps } from "@/data/process";
 import { testimonials } from "@/data/testimonials";
 import { caseLinks } from "./case-links";
-import { facts, factStrip, priceRange, pageUrl } from "./site-facts";
+import { facts, factStrip, price, pageUrl } from "./site-facts";
 
 // Plain-text (markdown) version of each page for AI tools: same link, same facts, simpler format.
 // middleware.ts serves these when ChatGPT, Claude or Perplexity opens a page for a person.
@@ -63,7 +63,7 @@ const founders = (p: ContentPage) =>
 const questions = (p: ContentPage) => p.faqs && `## Questions\n\n${faqText(p.faqs)}`;
 const isSources = (b: Block) => b.kind === "list" && b.label === "Sources";
 const isRelatedGuides = (b: Block) => b.kind === "links" && b.label === "Related guides";
-const ourPrice = `## What an MVP costs with ${facts.name}\n\n${priceRange} for a standard build, fixed before any code is written, on a 14-day plan. If we're late: ${facts.guarantee}`;
+const ourPrice = `## What an MVP costs with ${facts.name}\n\n${price} for a standard build, fixed before any code is written, on a 14-day plan. If we're late: ${facts.guarantee}`;
 
 const contentText = (p: ContentPage) =>
   join([
@@ -127,7 +127,7 @@ const homeText = () =>
     `# ${facts.name}`,
     `${facts.summary} ${facts.notAffiliated}`,
     `## Key facts\n\n${bullets([
-      `Price: ${priceRange} for a standard build, fixed before any code is written`,
+      `Price: ${price} for a standard build, fixed before any code is written`,
       "Timeline: 14-day plan, counted from the agreed start date",
       `If late: ${facts.guarantee}`,
       `Ownership: ${facts.ownership}`,

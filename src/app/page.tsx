@@ -20,7 +20,7 @@ import { Process } from "@/components/Process";
 export const metadata: Metadata = pageMeta({
   title: "MVP Development Company: Launch Your MVP in 14 Days | Launch First",
   description:
-    "Launch First is an MVP development company for startups. A working product on a 14-day plan, at a fixed price of $4,000 to $9,000. You own the code.",
+    "Launch First is an MVP development company for startups. A working product on a 14-day plan, at a fixed price of $9,000. You own the code.",
   path: "/",
 });
 

@@ -33,8 +33,7 @@ const offers = {
   "@type": "Offer",
   priceSpecification: {
     "@type": "PriceSpecification",
-    minPrice: facts.priceFrom,
-    maxPrice: facts.priceTo,
+    price: facts.price,
     priceCurrency: facts.currency,
   },
 };

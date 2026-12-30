@@ -12,7 +12,7 @@ const ALL_FOUNDERS = testimonials.map((t) => t.name);
 // December 2026; their old addresses redirect (next.config.ts).
 //
 // Still needed from the owner (left out of the pages on purpose, never shown as blanks):
-//   CONFIRM price:    $4,000 to $9,000 follows the Terms page. What does each end of the range include?
+//   CONFIRM price:    $9,000 follows the Terms page
 //   CONFIRM payment:  the payment schedule (pages say it is in the Project Agreement)
 //   CONFIRM support:  any free bug-fix period after launch (pages say it is in the Project Agreement)
 //   CONFIRM team:     names, photos, roles and company details for /about
@@ -20,7 +20,7 @@ const ALL_FOUNDERS = testimonials.map((t) => t.name);
 // Client quotes are word for word from the recorded interviews (public/captions). Don't add delivery times to
 // them: the interviews don't support the "Delivered in X days" labels on the home page.
 
-const PRICE = "$4,000 to $9,000";
+const PRICE = "$9,000";
 const LATE =
   "If we miss the agreed date for reasons within our control, we keep building at no extra cost until the agreed scope is live.";
 
@@ -153,7 +153,7 @@ const services: ContentPage[] = [
         kind: "table",
         id: "price",
         label: "What moves the price",
-        intro: "Your exact number inside the range depends on how much your first version has to do:",
+        intro: "Your exact price is fixed against the scope we agree. It depends on how much your first version has to do:",
         head: ["", "Less work", "More work"],
         rows: [
           ["**User types**", "One, such as customers only", "Several, such as customers, providers and admins"],
@@ -1086,7 +1086,7 @@ const company: ContentPage[] = [
         view: "cards",
         pill: "What moves the price",
         label: "What changes the price.",
-        intro: "A focused product with one main workflow costs less. These add to it:",
+        intro: "Our standard build is for a focused first version. These can add to the price:",
         items: [
           "**More user types:** a customer, a provider and an admin each need their own screens.",
           "**More platforms:** web, iOS and Android instead of one.",
@@ -1112,7 +1112,7 @@ const company: ContentPage[] = [
       },
     ],
     faqs: [
-      { q: "Can a project cost more than $9,000?", a: "Our standard build is priced up to $9,000. Features you add after the scope is agreed are quoted separately, and only go ahead with your written approval." },
+      { q: "Can a project cost more than $9,000?", a: "Our standard build is $9,000. Features you add after the scope is agreed are quoted separately, and only go ahead with your written approval." },
       { q: "What if I'm not sure what I need?", a: "Book a free scope call. We'll help you decide what belongs in the first version." },
       { q: "Is the scope call really free?", a: "Yes. It takes 30 minutes and there is no commitment." },
       { q: "What support is included after launch?", a: "Ask us on the scope call. Any warranty or support is written into your Project Agreement, so you know what's covered before you sign." },

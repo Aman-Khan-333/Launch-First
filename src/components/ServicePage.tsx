@@ -116,8 +116,8 @@ function PointCards({ block }: { block: Extract<Block, { kind: "features" }> }) 
 }
 
 /**
- * What moves the price, as one scale per factor (less work ↔ more work), echoing the range bar on the price card.
- * No dollar figures at either end: what each end of the range includes isn't confirmed.
+ * What moves the price, as one scale per factor (less work ↔ more work).
+ * No dollar figures at either end: what each factor adds isn't confirmed.
  */
 function PriceScales({ block }: { block: Extract<Block, { kind: "table" }> }) {
   return (

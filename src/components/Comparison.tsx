@@ -4,7 +4,7 @@ import { PrimaryButton, SectionHeader } from "./ui";
 
 const rows = [
   { label: "Timeline", agency: "Often months, with no fixed date", us: "14 days to a live, working product" },
-  { label: "Price", agency: "Often hourly, and it grows mid-build", us: "$4,000 to $9,000, locked before code" },
+  { label: "Price", agency: "Often hourly, and it grows mid-build", us: "$9,000, locked before code" },
   { label: "What you get", agency: 'A prototype, or an endless "phase 1"', us: "A real, production-ready product" },
   { label: "Who you talk to", agency: "Account managers who hide the devs", us: "The developers building your product" },
   { label: "Ownership", agency: 'Unclear and "AI wrapper" fears', us: "100% code & IP, senior-reviewed" },

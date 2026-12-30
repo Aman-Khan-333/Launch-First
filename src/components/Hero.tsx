@@ -55,7 +55,7 @@ export function Hero() {
           </h1>
           <p className="lead hero__lead">
             A bespoke MVP development agency for startups: a production-ready product you can put
-            in front of users and investors. Fixed scope, fixed price of $4,000 to $9,000 and a
+            in front of users and investors. Fixed scope, fixed price of $9,000 and a
             dedicated team. You own 100% of the code and IP.
           </p>
           <div className="hero__actions">

@@ -1157,7 +1157,7 @@
   padding-bottom: 0;
 }
 
-/* Late guarantee, on the dark side of the card under the range */
+/* Late guarantee, on the dark side of the card under the price */
 .price-card__guarantee {
   display: flex;
   gap: 12px;
@@ -1194,7 +1194,7 @@
   font-variation-settings: var(--display);
 }
 
-/* One scale per factor: label, the less-work end, a track like the card's range bar, the more-work end */
+/* One scale per factor: label, the less-work end, a track, the more-work end */
 .svc-scale {
   margin-top: 18px;
   padding: 8px 28px;

@@ -7,7 +7,7 @@ export const SHARE_IMAGE = {
   url: "/images/og/launch-first-og.png",
   width: 1200,
   height: 630,
-  alt: "Launch First: MVP development for startups. Fixed price, $4,000 to $9,000.",
+  alt: "Launch First: MVP development for startups. Fixed price, $9,000.",
 };
 
 /** The ad pages (/mvp, /thank-you, /booked): no price range, so nothing argues with the one price on /mvp. */

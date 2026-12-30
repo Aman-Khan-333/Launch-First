@@ -53,7 +53,7 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          <strong>Fixed price.</strong> Our standard 14-day build is priced between $4,000 and $9,000. Your exact price
+          <strong>Fixed price.</strong> Our standard 14-day build is priced at $9,000. Your exact price
           is fixed against the scope we agree in your requirements session, before any code is written, and is stated in
           your Project Agreement.
         </li>

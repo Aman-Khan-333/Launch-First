@@ -8,7 +8,7 @@ export const isFunnel = (pathname: string) => /^\/(mvp|thank-you|booked)\/?$/.te
 
 export const STAGES = ["Just an idea", "A prototype (Lovable, Replit, Bolt…)", "An existing product", "Other"] as const;
 export const TIMELINES = ["Less than 30 days", "1–3 months", "3–6 months", "6+ months"] as const;
-export const BUDGETS = ["Under $4,000", "$4,000–$9,000", "$9,000–$25,000", "$25,000+"] as const;
+export const BUDGETS = ["Under $9,000", "$9,000–$25,000", "$25,000+"] as const;
 
 /** The form: email, name and phone, then three questions. The last one finishes it, or a launch date too far away. */
 export type Step = 1 | 2 | 3 | 4 | 5;
@@ -44,7 +44,7 @@ export const checkDetail = {
 /** Launching in 3 months or later: the form ends there, without asking the budget. */
 export const isTooLate = (a: Answers) => a.launch_timeline === TIMELINES[2] || a.launch_timeline === TIMELINES[3];
 
-/** Why someone is "not a fit": launching in 3 months or later, or under $4,000 (28 Dec 2026). */
+/** Why someone is "not a fit": launching in 3 months or later, or under $9,000 (30 Dec 2026). */
 export const notFit = (a: Answers) =>
   [
     a.launch_timeline !== TIMELINES[0] && a.launch_timeline !== TIMELINES[1] && "timing",

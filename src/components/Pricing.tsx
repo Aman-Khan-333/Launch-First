@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { facts } from "@/lib/site-facts";
 import { Check, ShieldKeyIcon } from "./icons";
-import { PriceRange } from "./PriceRange";
 import { MeetCallButton, PrimaryButton, SectionHeader } from "./ui";
 
 const included = [
@@ -42,12 +41,9 @@ export function Pricing({
       <div className="price-card">
         <div className="price-card__main">
           <p className="price-card__under">Your fixed price</p>
-          <p className="price-card__amount">
-            $4,000 <span>to</span> $9,000
-          </p>
-          <PriceRange />
+          <p className="price-card__amount">$9,000</p>
           <p className="price-card__desc">
-            A full 14-day build. Your exact number inside this range is set with you before any code.
+            A full 14-day build. The scope and price are agreed with you before any code.
           </p>
           {guarantee && (
             <p className="price-card__guarantee">

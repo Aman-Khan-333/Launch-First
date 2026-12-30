@@ -2799,10 +2799,6 @@ html.bento-cursor-on * {
   font-variation-settings: var(--display);
 }
 
-.price-card__amount span {
-  color: #cfcfcf;
-}
-
 .price-card__desc {
   max-width: 440px;
   margin-top: 18px;
@@ -2846,98 +2842,6 @@ html.bento-cursor-on * {
   border-radius: 16px;
   background: #fff;
   color: #000;
-}
-
-/* $4,000 → $9,000 range bar: fills to the cap when the card scrolls in (PriceRange.tsx) */
-.price-range {
-  max-width: 520px;
-  margin-top: 22px;
-}
-
-.price-range__track {
-  position: relative;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.price-range__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, rgba(151, 252, 87, 0.35), var(--green));
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
-}
-
-.price-range__knob {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 18px;
-  height: 18px;
-  margin: -9px 0 0 -9px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 4px rgba(151, 252, 87, 0.35);
-  transition: left 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
-}
-
-/* Off screen: jump back to empty instantly, ready to fill again */
-.price-range.is-reset .price-range__fill,
-.price-range.is-reset .price-range__knob,
-.price-range.is-reset .price-range__cap,
-.price-range.is-reset .price-range__cap b {
-  transition: none;
-}
-
-.price-range.is-in .price-range__fill {
-  transform: none;
-}
-
-.price-range.is-in .price-range__knob {
-  left: 100%;
-}
-
-.price-range__labels {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 12px;
-  font-size: 13px;
-  line-height: 18px;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.price-range__labels b {
-  font-weight: 600;
-  color: #fff;
-}
-
-.price-range__cap {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: color 0.4s cubic-bezier(0.33, 0, 0.67, 1) 1.7s;
-}
-
-.price-range__cap b {
-  transition: color 0.4s cubic-bezier(0.33, 0, 0.67, 1) 1.7s;
-}
-
-.price-range.is-in .price-range__cap,
-.price-range.is-in .price-range__cap b {
-  color: var(--green);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .price-range__fill,
-  .price-range__knob,
-  .price-range__cap,
-  .price-range__cap b {
-    transition: none;
-  }
 }
 
 .price-card__list li {

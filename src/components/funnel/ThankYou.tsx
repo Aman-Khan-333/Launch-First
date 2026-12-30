@@ -54,7 +54,7 @@ export function ThankYou() {
           Thanks. <span className="fn-mark">We’re not the right fit yet.</span>
         </h1>
         {/* No promise of an email: nothing they entered is kept or sent */}
-        <p className="lead">We build MVPs from $4,000, for founders launching in the next 3 months. If your plans change, come back and book a call.</p>
+        <p className="lead">We build MVPs from $9,000, for founders launching in the next 3 months. If your plans change, come back and book a call.</p>
         {/* Something to do next. Same tab on purpose: a new one would forget that Meta must hear nothing (silenceMeta) */}
         <section className="fn-stories fn-meanwhile">
           <h2>Meet a founder we built for</h2>

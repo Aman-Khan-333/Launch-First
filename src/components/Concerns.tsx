@@ -5,7 +5,7 @@ import { SectionHeader } from "./ui";
 
 const stats = [
   { value: "14 days", label: "To a live product" },
-  { value: "$4k–$9k", label: "Fixed price, agreed first" },
+  { value: "$9,000", label: "Fixed price, agreed first" },
   { value: "100%", label: "Code & IP ownership" },
   { value: "1 team", label: "Dedicated · direct access" },
 ];
