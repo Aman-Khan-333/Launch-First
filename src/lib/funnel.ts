@@ -71,6 +71,7 @@ const SESSION = "lf_funnel";
 const LEAD_SAVED = "lf_lead_saved"; // the event id of a qualified lead the CRM has saved: only then may Meta hear about it
 const LEAD_SENT = "lf_lead_sent"; // that id, once the browser has sent its Lead
 const COUNTED = "lf_counted"; // hashed emails and phones this browser has already sent a Lead for (kept after the tab)
+const SCHEDULED = "lf_scheduled"; // the same for people it has already sent a Schedule for
 const STEPS_SENT = "lf_steps_sent"; // form steps already reported to Google Analytics
 const BOOKING = "lf_booking"; // a booking just went through and its Schedule hasn't been sent yet
 const BOOKED = "lf_booked"; // a booking in this session has been reported
@@ -192,12 +193,12 @@ export async function saveStep(
 
 const RETRY_MS = [2000, 6000]; // after the first try, and after the second
 
-/** People this browser has sent a Lead for, by email or phone, as hashes. */
+/** A person as hashes of their email and phone: how this browser remembers who it has sent a Lead or a Schedule for. */
 const marksOf = (who: { email: string; phone: string }) =>
   Promise.all([who.email.trim().toLowerCase(), who.phone.replace(/\D/g, "")].filter(Boolean).map(sha256)).catch(() => [] as string[]);
-const countedMarks = (): string[] => {
+const countedMarks = (key: typeof COUNTED | typeof SCHEDULED): string[] => {
   try {
-    return JSON.parse(localStorage.getItem(COUNTED) || "[]");
+    return JSON.parse(localStorage.getItem(key) || "[]");
   } catch {
     return [];
   }
@@ -210,7 +211,7 @@ const countedMarks = (): string[] => {
 export async function saveLast(step: Step, who: Parameters<typeof saveStep>[1], answers: Answers, leadId: string) {
   write(LEAD_SAVED, null);
   const marks = await marksOf(who);
-  const known = countedMarks();
+  const known = countedMarks(COUNTED);
   const counted = marks.some((m) => known.includes(m));
   let saved = await saveStep(step, who, answers, leadId, counted);
   for (const ms of RETRY_MS) {
@@ -369,7 +370,7 @@ export async function bookCall(start_time: string, s: Session, form_email: strin
 }
 
 /**
- * Schedule: once per booking. Counts a booking made on /thank-you, or an arrival straight from the calendar (GHL's own
+ * Schedule: once per person (decided 30 Dec 2026), so a second booking from this browser sends nothing. Counts a booking made on /thank-you, or an arrival straight from the calendar (GHL's own
  * redirect). Opening /booked any other way sends nothing.
  */
 export function sendSchedule(calendarOrigin: string) {
@@ -380,7 +381,15 @@ export function sendSchedule(calendarOrigin: string) {
     if (!read(BOOKING) && read(BOOKED)) return;
     write(BOOKING, null);
     write(BOOKED, "1");
-    if (s) await describeVisitor(s);
+    if (s) {
+      const marks = await marksOf(s);
+      const known = countedMarks(SCHEDULED);
+      if (marks.some((m) => known.includes(m))) return;
+      try {
+        localStorage.setItem(SCHEDULED, JSON.stringify([...known, ...marks].slice(-40)));
+      } catch {}
+      await describeVisitor(s);
+    }
     track("Schedule", { content_name: "Free scope call" }, id);
     trackGoogle("schedule_call", { method: "MVP form" });
   });
