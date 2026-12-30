@@ -46,8 +46,8 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
   const card = useRef<HTMLDivElement>(null);
   const honey = useRef("");
   const leadId = useRef("");
-  // What someone has filled in so far. It stays in the browser until we know whether they are a fit: people who aren't
-  // only go to our own dashboard, never to the CRM (30 Dec 2026). Someone who leaves halfway is saved as they go, marked incomplete.
+  // What someone has filled in so far. It stays in the browser until we know whether they are a fit. People who aren't, and
+  // people who leave halfway (saved as they go, marked incomplete), only go to our own dashboard, never to the CRM (30 Dec 2026).
   const unfinished = useRef<{ step: Step; person: typeof who; answers: Answers } | null>(null);
   useEffect(() => {
     const leave = () => {

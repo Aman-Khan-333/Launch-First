@@ -27,9 +27,9 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>MVP call form:</strong> your email address, name and phone number, the stage your product is at, when
-            you want to launch and your budget. If you leave before finishing, we may keep what you entered so far. If your
-            answers show we aren&apos;t the right fit, we keep them only in our own private records. We don&apos;t send them
-            to our customer system or to Meta.
+            you want to launch and your budget. If you leave before finishing, or your
+            answers show we aren&apos;t the right fit, we keep what you entered only in our own private records. We don&apos;t
+            send it to our customer system or to Meta.
           </li>
           <li>
             <strong>Booking a scope call:</strong> the details you enter in our calendar, such as your name, email

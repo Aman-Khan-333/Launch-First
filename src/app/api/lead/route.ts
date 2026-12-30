@@ -12,7 +12,8 @@ import { clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api
 
 /**
  * The /mvp form saves once: when someone who is a fit finishes, or when a visitor leaves halfway (marked incomplete).
- * Someone who is not a fit is only kept in our own dashboard, never passed on to the CRM, Meta or anyone else. The leads API reports a Lead to Meta only when it gets an event_id, so that
+ * Only people who are a fit and finish the form go to the CRM. Someone who is not a fit, or leaves before finishing, is only
+ * kept in our own dashboard, never passed on to the CRM, Meta or anyone else. The leads API reports a Lead to Meta only when it gets an event_id, so that
  * is sent once: when a qualified visitor finishes. Its only field for the answers is `message`.
  */
 function funnelFields(b: Record<string, unknown>) {
@@ -30,7 +31,7 @@ function funnelFields(b: Record<string, unknown>) {
     budget,
     last_step: Number(b.step) || undefined,
     fit,
-    tags: [{ yes: "web-qualified", no: "web-nofit", incomplete: "web-incomplete" }[fit]],
+    tags: ["web-qualified"], // only people who are a fit are sent on
     phone: clip(b.phone, 40).replace(/[^\d+]/g, ""),
     message: [qualified && "Fit: qualified", answersText(b)]
       .filter(Boolean)
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
     utm: b.utm,
     utm_first: b.utm_first,
   };
-  if (mvp?.fit === "no") {
+  if (mvp && mvp.fit !== "yes") {
     toDashboard({ ...entry, crm: "not_sent" });
     return NextResponse.json({ ok: true });
   }
