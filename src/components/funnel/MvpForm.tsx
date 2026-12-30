@@ -46,8 +46,8 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
   const card = useRef<HTMLDivElement>(null);
   const honey = useRef("");
   const leadId = useRef("");
-  // What someone has filled in so far. It stays in the browser until we know they are a fit: people who aren't are never
-  // sent to the CRM or anywhere else (30 Dec 2026). Someone who leaves halfway is saved as they go, marked incomplete.
+  // What someone has filled in so far. It stays in the browser until we know whether they are a fit: people who aren't
+  // only go to our own dashboard, never to the CRM (30 Dec 2026). Someone who leaves halfway is saved as they go, marked incomplete.
   const unfinished = useRef<{ step: Step; person: typeof who; answers: Answers } | null>(null);
   useEffect(() => {
     const leave = () => {
@@ -146,6 +146,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     silenceMeta(!qualified); // no Meta events for someone who is not a fit
     saveSession({ ...who, qualified, leadId: leadId.current, answers: next, country, internal: isInternal(who.email) });
     if (qualified) await atMost(SAVE_WAIT_MS, saveLast(step, { ...who, honey: honey.current }, next, leadId.current));
+    else void saveStep(step, { ...who, honey: honey.current }, next, leadId.current); // our dashboard only (/api/lead)
     router.push(`/thank-you/?fit=${qualified ? 1 : 0}`);
   };
 

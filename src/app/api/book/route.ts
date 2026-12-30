@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { answersText, isEmail, isPhone } from "@/lib/funnel";
+import { toDashboard } from "@/lib/dashboard";
+import { answersText, isEmail, isPhone, pick, BUDGETS, STAGES, TIMELINES } from "@/lib/funnel";
 import { clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
 
 export const maxDuration = 60;
@@ -48,7 +50,26 @@ export async function POST(req: NextRequest) {
       res = await leadsApi("/book", body, 25000);
       json = await res.json().catch(() => ({}));
     }
-    if (!json.ok) console.error(`Calendar: not booked (${res.status} ${json.error ?? ""})`);
+    if (json.ok)
+      toDashboard({
+        type: "booking",
+        lead_id: clip(b.lead_id, 100) || randomUUID(),
+        form: "mvp",
+        fit: "yes", // only people who are a fit see the calendar
+        crm: "saved",
+        is_test: body.test === true,
+        call_time: Number.isNaN(Date.parse(json.start_time)) ? start_time : json.start_time,
+        name: clip(b.name, 160),
+        email,
+        form_email,
+        phone: body.phone,
+        stage: pick(b.stage, STAGES),
+        launch_timeline: pick(b.launch_timeline, TIMELINES),
+        budget: pick(b.budget, BUDGETS),
+        utm: b.utm,
+        utm_first: b.utm_first,
+      });
+    else console.error(`Calendar: not booked (${res.status} ${json.error ?? ""})`);
     // An answer we can't read may still be a booking: never invite a second one
     const error = json.ok ? undefined : json.error || (res.status >= 500 || res.ok ? "booking_unconfirmed" : "failed");
     return NextResponse.json(

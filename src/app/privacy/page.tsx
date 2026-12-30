@@ -28,7 +28,8 @@ const sections: LegalSection[] = [
           <li>
             <strong>MVP call form:</strong> your email address, name and phone number, the stage your product is at, when
             you want to launch and your budget. If you leave before finishing, we may keep what you entered so far. If your
-            answers show we aren&apos;t the right fit, we don&apos;t save them.
+            answers show we aren&apos;t the right fit, we keep them only in our own private records. We don&apos;t send them
+            to our customer system or to Meta.
           </li>
           <li>
             <strong>Booking a scope call:</strong> the details you enter in our calendar, such as your name, email
@@ -137,6 +138,9 @@ const sections: LegalSection[] = [
             <strong>Meta Platforms</strong>, through the Meta Pixel and our server, for ad measurement and targeting. When
             you qualify for a call or book one, this includes your email address, phone number and name in hashed
             (scrambled) form.
+          </li>
+          <li>
+            <strong>Supabase</strong>, which stores the entries from our forms in a private database.
           </li>
           <li>
             <strong>Vercel</strong>, which hosts this website and processes basic request logs.

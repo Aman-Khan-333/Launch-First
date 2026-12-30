@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { toDashboard } from "@/lib/dashboard";
 import { answersText, BUDGETS, isEmail, isTooLate, LAST_STEP, notFit, pick, STAGES, TIMELINES } from "@/lib/funnel";
 import { clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
 
@@ -10,7 +12,7 @@ import { clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api
 
 /**
  * The /mvp form saves once: when someone who is a fit finishes, or when a visitor leaves halfway (marked incomplete).
- * Someone who is not a fit is never passed on, to the CRM or anywhere else. The leads API reports a Lead to Meta only when it gets an event_id, so that
+ * Someone who is not a fit is only kept in our own dashboard, never passed on to the CRM, Meta or anyone else. The leads API reports a Lead to Meta only when it gets an event_id, so that
  * is sent once: when a qualified visitor finishes. Its only field for the answers is `message`.
  */
 function funnelFields(b: Record<string, unknown>) {
@@ -55,7 +57,29 @@ export async function POST(req: NextRequest) {
 
   const test = testing(req, b);
   const mvp = funnel ? funnelFields(b) : undefined;
-  if (mvp?.fit === "no") return NextResponse.json({ ok: true });
+  const entry = {
+    type: "entry" as const,
+    lead_id: clip(b.lead_id, 100) || randomUUID(), // the pricing form has no id of its own
+    form: funnel ? ("mvp" as const) : ("pricing" as const),
+    fit: mvp ? (mvp.fit as "yes" | "no" | "incomplete") : ("unrated" as const),
+    reasons: mvp?.fit === "no" ? notFit(mvp) : [],
+    is_test: !!test.test,
+    name: clip(b.name, 160),
+    email,
+    phone: mvp?.phone,
+    stage: mvp ? mvp.stage : clip(b.stage, 120),
+    launch_timeline: mvp?.launch_timeline,
+    budget: mvp?.budget,
+    idea: funnel ? "" : clip(b.idea, 1800),
+    last_step: mvp?.last_step,
+    page_url: clip(b.page_url, 500),
+    utm: b.utm,
+    utm_first: b.utm_first,
+  };
+  if (mvp?.fit === "no") {
+    toDashboard({ ...entry, crm: "not_sent" });
+    return NextResponse.json({ ok: true });
+  }
   const body = {
     email,
     first_name: (first || "").slice(0, 80),
@@ -78,10 +102,12 @@ export async function POST(req: NextRequest) {
     }
     if (funnel && !res.ok) console.error(`MVP form: step ${b.step} not saved (${res.status})`);
     const json = await res.json().catch(() => ({}));
+    toDashboard({ ...entry, crm: json.ok ? "saved" : "failed" });
     // The id the server reported, for the browser's copy of the same Lead. No id: nothing was reported, so the browser stays quiet too
     const event_id = json.ok && mvp?.event_id && !test.test ? json.event_id || mvp.event_id : undefined;
     return NextResponse.json({ ok: !!json.ok, error: json.error, event_id }, { status: res.status });
   } catch {
+    toDashboard({ ...entry, crm: "failed" });
     return NextResponse.json({ ok: false, error: "upstream_failed" }, { status: 502 });
   }
 }
