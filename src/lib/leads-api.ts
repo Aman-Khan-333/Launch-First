@@ -28,7 +28,8 @@ export const visitor = (req: NextRequest, b: Record<string, unknown>) => ({
   utm: b.utm && typeof b.utm === "object" ? b.utm : undefined,
   // Not in the leads API's document yet, so ignored until it reads them: the first ad, and the form's own id for this person
   utm_first: b.utm_first && typeof b.utm_first === "object" ? b.utm_first : undefined,
-  lead_id: clip(b.lead_id, 100),
+  // Never call this lead_id here: the leads API reads that name as a Facebook lead's id and reports a Lead to Meta
+  website_lead_id: clip(b.lead_id, 100),
   fbc: req.cookies.get("_fbc")?.value || clip(b.fbc, 300),
   fbp: req.cookies.get("_fbp")?.value || "",
   client_ip: (req.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
