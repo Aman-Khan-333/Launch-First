@@ -8,7 +8,7 @@ export const isFunnel = (pathname: string) => /^\/(mvp|thank-you|booked)\/?$/.te
 
 export const STAGES = ["Just an idea", "A prototype (Lovable, Replit, Bolt…)", "An existing product", "Other"] as const;
 export const TIMELINES = ["Less than 30 days", "1–3 months", "3–6 months", "6+ months"] as const;
-export const BUDGETS = ["Under $9,000", "$9,000–$25,000", "$25,000+"] as const;
+export const BUDGETS = ["Under $9,000", "$9,000–$75,000", "$75,000–$250,000", "$250,000+"] as const;
 
 /** The form: email, name and phone, then three questions. The last one finishes it, or a launch date too far away. */
 export type Step = 1 | 2 | 3 | 4 | 5;
