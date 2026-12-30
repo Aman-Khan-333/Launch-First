@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { toDashboard } from "@/lib/dashboard";
 import { answersText, isEmail, isPhone, pick, BUDGETS, STAGES, TIMELINES } from "@/lib/funnel";
-import { clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
+import { alreadyReported, clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
 
 export const maxDuration = 60;
 
@@ -72,9 +72,11 @@ export async function POST(req: NextRequest) {
     else console.error(`Calendar: not booked (${res.status} ${json.error ?? ""})`);
     // An answer we can't read may still be a booking: never invite a second one
     const error = json.ok ? undefined : json.error || (res.status >= 500 || res.ok ? "booking_unconfirmed" : "failed");
+    // GHL's own id for the booking. On a duplicate it is there only when the leads API sends the first booking's id back.
+    // None when Meta already has a Schedule for this person: the browser then sends nothing either
+    const event_id = alreadyReported(json) ? undefined : json.event_id || (json.appointment_id && `schedule-${json.appointment_id}`);
     return NextResponse.json(
-      // GHL's own id for the booking. On a duplicate it is there only when the leads API sends the first booking's id back
-      { ok: !!json.ok, error, start_time: json.start_time, event_id: json.event_id || (json.appointment_id && `schedule-${json.appointment_id}`) },
+      { ok: !!json.ok, error, start_time: json.start_time, event_id },
       { status: json.ok || !res.ok ? res.status : 502 },
     );
   } catch {

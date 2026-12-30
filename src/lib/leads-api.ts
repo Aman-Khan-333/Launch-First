@@ -44,4 +44,7 @@ export const leadsApi = (path: "/lead" | "/calendar/slots" | "/book", body: unkn
     signal: AbortSignal.timeout(ms),
   });
 
+/** Meta already has this event for this person (a repeat, another device, or an instant form first), so the browser must not send its own. */
+export const alreadyReported = (json: { meta?: { reason?: string } | null }) => json.meta?.reason === "already_reported";
+
 export const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));

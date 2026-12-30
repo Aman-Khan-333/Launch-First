@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { toDashboard } from "@/lib/dashboard";
 import { answersText, BUDGETS, isEmail, isTooLate, LAST_STEP, notFit, pick, STAGES, TIMELINES } from "@/lib/funnel";
-import { clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
+import { alreadyReported, clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
 
 /**
  * Pricing-form leads to the CRM (GHL) through the leads API. The ingest key lives only here, on the
@@ -104,8 +104,9 @@ export async function POST(req: NextRequest) {
     if (funnel && !res.ok) console.error(`MVP form: step ${b.step} not saved (${res.status})`);
     const json = await res.json().catch(() => ({}));
     toDashboard({ ...entry, crm: json.ok ? "saved" : "failed" });
-    // The id the server reported, for the browser's copy of the same Lead. No id: nothing was reported, so the browser stays quiet too
-    const event_id = json.ok && mvp?.event_id && !test.test ? json.event_id || mvp.event_id : undefined;
+    // The id the server reported, for the browser's copy of the same Lead. No id (a test, or a person Meta already
+    // has a Lead for, from any device or an instant form): the browser stays quiet too
+    const event_id = json.ok && mvp?.event_id && !test.test && !alreadyReported(json) ? json.event_id || mvp.event_id : undefined;
     return NextResponse.json({ ok: !!json.ok, error: json.error, event_id }, { status: res.status });
   } catch {
     toDashboard({ ...entry, crm: "failed" });
