@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { answersText, BUDGETS, isEmail, isTooLate, LAST_STEP, notFit, pick, TIMELINES } from "@/lib/funnel";
+import { answersText, BUDGETS, isEmail, isTooLate, LAST_STEP, notFit, pick, STAGES, TIMELINES } from "@/lib/funnel";
 import { clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
 
 /**
  * Pricing-form leads to the CRM (GHL) through the leads API. The ingest key lives only here, on the
- * server (INGEST_KEY in Vercel's environment variables); the browser never sees it. The leads API also
- * reports the Lead to Meta, paired with the browser pixel by event_id so Meta counts it once.
+ * server (INGEST_KEY in Vercel's environment variables); the browser never sees it. The leads API reports a Lead to
+ * Meta when it gets an event_id: that is only for qualified /mvp leads, never for the pricing form.
  */
 
 /**
@@ -19,13 +19,23 @@ function funnelFields(b: Record<string, unknown>) {
   const finished = (b.step === LAST_STEP && !!budget) || isTooLate({ launch_timeline });
   const reasons = notFit({ launch_timeline, budget });
   const qualified = finished && !reasons.length;
+  const fit = !finished ? "incomplete" : qualified ? "yes" : "no";
   return {
     form_name: "MVP form (/mvp)",
+    // The answers one by one, for contact fields and tags. The leads API ignores fields it doesn't know yet;
+    // until it reads these, `message` is the only place they show.
+    stage: pick(b.stage, STAGES),
+    launch_timeline,
+    budget,
+    last_step: Number(b.step) || undefined,
+    fit,
+    tags: [{ yes: "web-qualified", no: "web-nofit", incomplete: "web-incomplete" }[fit]],
     phone: clip(b.phone, 40).replace(/[^\d+]/g, ""),
     message: [finished && `Fit: ${qualified ? "qualified" : `not qualified (${reasons.join(", ")})`}`, answersText(b)]
       .filter(Boolean)
       .join("\n"),
-    event_id: qualified ? clip(b.event_id, 100) : "",
+    // Once per person: `counted` says this browser already sent a Lead for the same email or phone
+    event_id: qualified && b.counted !== true ? clip(b.event_id, 100) : "",
   };
 }
 
@@ -44,17 +54,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "email_invalid" }, { status: 400 });
   const [first, ...rest] = clip(b.name, 160).split(/\s+/);
 
+  const test = testing(req, b);
+  const mvp = funnel ? funnelFields(b) : undefined;
   const body = {
     email,
     first_name: (first || "").slice(0, 80),
     last_name: rest.join(" ").slice(0, 80),
     form_name: "Get pricing form",
     message: [clip(b.stage, 120) && `Stage: ${clip(b.stage, 120)}`, clip(b.idea, 1800)].filter(Boolean).join("\n\n"),
-    event_id: clip(b.event_id, 100),
     page_url: clip(b.page_url, 500),
     ...visitor(req, b),
-    ...(funnel ? funnelFields(b) : {}),
-    ...testing(req, b),
+    ...mvp,
+    ...(mvp && test.test ? { tags: [...mvp.tags, "web-test"] } : {}),
+    ...test,
   };
 
   try {
@@ -66,7 +78,9 @@ export async function POST(req: NextRequest) {
     }
     if (funnel && !res.ok) console.error(`MVP form: step ${b.step} not saved (${res.status})`);
     const json = await res.json().catch(() => ({}));
-    return NextResponse.json({ ok: !!json.ok, error: json.error }, { status: res.status });
+    // The id the server reported, for the browser's copy of the same Lead. No id: nothing was reported, so the browser stays quiet too
+    const event_id = json.ok && mvp?.event_id && !test.test ? json.event_id || mvp.event_id : undefined;
+    return NextResponse.json({ ok: !!json.ok, error: json.error, event_id }, { status: res.status });
   } catch {
     return NextResponse.json({ ok: false, error: "upstream_failed" }, { status: 502 });
   }

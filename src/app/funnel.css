@@ -413,6 +413,74 @@ form.fn-step {
   box-shadow: 0 0 0 3px #ff7d72;
 }
 
+/* The phone field: the country code sits inside it, with the phone's own country list over it */
+.fn-card .field--phone {
+  position: relative;
+}
+
+.fn-card .field--phone .field__control {
+  padding-left: 116px;
+}
+
+.fn-dial {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  width: 104px;
+  height: 56px;
+  margin-top: 6px;
+}
+
+.fn-dial > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  margin-top: 12px;
+  border-right: 1px solid rgba(0, 0, 0, 0.16);
+  color: #000;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fn-dial svg {
+  width: 11px;
+  height: 11px;
+  transform: rotate(90deg);
+}
+
+.fn-dial select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  color: #000;
+  font-size: 16px; /* smaller, and iPhones zoom in */
+  cursor: pointer;
+}
+
+.fn-dial:has(select:focus-visible) {
+  border-radius: 13px;
+  box-shadow: 0 0 0 3px #000, 0 0 0 6px var(--green);
+}
+
+.fn-card__contact {
+  --leadfit: off;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.fn-card__contact a {
+  color: #fff;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .fn-error {
   margin-top: 6px;
   font-size: 14px;

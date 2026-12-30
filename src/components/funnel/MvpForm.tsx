@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  atMost, BUDGETS, captureClick, checkDetail as check, isQualified, isTooLate, LAST_STEP, newId, saveSession, saveStep, STAGES, TIMELINES, trackStep, type Answers, type Step,
+  atMost, BUDGETS, captureClick, checkDetail as check, isQualified, isTooLate, LAST_STEP, newId, saveLast, saveSession, saveStep, STAGES, TIMELINES, trackStep, type Answers, type Step,
 } from "@/lib/funnel";
-import { silenceMeta } from "@/lib/pixel";
+import { countries, fullPhone, guessCountry, type Country } from "@/lib/phone";
+import { isInternal, silenceMeta } from "@/lib/pixel";
 import { ChevronRight } from "../icons";
 import { FormSheet } from "./FormSheet";
 
@@ -18,7 +19,7 @@ const QUESTIONS = [
 const FIELDS = {
   email: { step: 1, label: "Email", type: "email", placeholder: "Your email", autoComplete: "email" },
   name: { step: 2, label: "Full name", type: "text", placeholder: "Your name", autoComplete: "name" },
-  phone: { step: 2, label: "Phone number", type: "tel", placeholder: "+1 555 123 4567", autoComplete: "tel" },
+  phone: { step: 2, label: "Phone number", type: "tel", placeholder: "Your number", autoComplete: "tel" },
 } as const;
 type Field = keyof typeof FIELDS;
 
@@ -38,6 +39,9 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [test, setTest] = useState(false); // a visit opened with ?test=1 (layout.tsx)
+  const [country, setCountry] = useState("US"); // for the phone's country code
+  const [list, setList] = useState<Country[]>([]);
+  const picked = useRef(false); // the visitor chose the country, so a late guess mustn't change it
   const heading = useRef<HTMLHeadingElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const honey = useRef("");
@@ -55,6 +59,17 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     setReady(true);
   }, [router]);
 
+  // Number rules and country names, ready by the time the phone field shows; not part of the page's first load
+  const prepare = useRef(false);
+  const onStart = () => {
+    if (prepare.current) return;
+    prepare.current = true;
+    countries().then(setList, () => {});
+    guessCountry().then((c) => {
+      if (!picked.current) setCountry(c);
+    }, () => {});
+  };
+
   // Each new question is announced, and keyboard users carry on from it (step 2 straight into the name)
   const moved = useRef(false);
   useEffect(() => {
@@ -65,8 +80,9 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     if (window.matchMedia("(max-width: 640px)").matches) card.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [step]);
 
-  const save = (n: Step, person: typeof who, a: Answers) => {
-    saves.current = saves.current.then(() => saveStep(n, { ...person, honey: honey.current }, a, leadId.current));
+  const save = (n: Step, person: typeof who, a: Answers, last = false) => {
+    const send: (...args: Parameters<typeof saveStep>) => Promise<unknown> = last ? saveLast : saveStep;
+    saves.current = saves.current.then(() => send(n, { ...person, honey: honey.current }, a, leadId.current));
     return atMost(SAVE_WAIT_MS, saves.current);
   };
 
@@ -77,18 +93,27 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
 
   const fields = (Object.keys(FIELDS) as Field[]).filter((k) => FIELDS[k].step === step);
 
-  const onDetails = (e: React.FormEvent<HTMLFormElement>) => {
+  const onDetails = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (step > 2) return;
     honey.current ||= String(new FormData(e.currentTarget).get("_honey") ?? "");
     const person = { name: who.name.trim(), email: who.email.trim(), phone: who.phone.trim() };
-    const next = Object.fromEntries(fields.map((k) => [k, check[k](person[k])]));
+    const next: typeof errors = Object.fromEntries(fields.map((k) => [k, check[k](person[k])]));
+    if (step === 2 && !next.phone) {
+      const full = await fullPhone(person.phone, country);
+      if (full) {
+        person.phone = full.phone;
+        setCountry(full.country);
+        picked.current = true;
+      } else next.phone = "That number doesn’t fit the country code. Please check both.";
+    }
     setErrors(next);
     const wrong = fields.find((k) => next[k]);
     if (wrong) {
       document.getElementById(`fn-${wrong}`)?.focus();
       return;
     }
+    onStart(); // when the browser filled the email in by itself
     leadId.current ||= newId();
     setWho(person);
     save(step, person, answers);
@@ -111,8 +136,8 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     setBusy(true);
     const qualified = isQualified(next);
     silenceMeta(!qualified); // saved to the CRM as usual, but no Meta events for someone who is not a fit
-    saveSession({ ...who, qualified, leadId: leadId.current, answers: next });
-    await save(step, who, next);
+    saveSession({ ...who, qualified, leadId: leadId.current, answers: next, country, internal: isInternal(who.email) });
+    await save(step, who, next, true);
     router.push(`/thank-you/?fit=${qualified ? 1 : 0}`);
   };
 
@@ -192,10 +217,34 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
               )}
               <input type="text" name="_honey" className="form__honey" tabIndex={-1} autoComplete="off" aria-hidden="true" />
               {fields.map((k) => (
-                <div className="field" key={k}>
+                <div className={`field${k === "phone" ? " field--phone" : ""}`} key={k}>
                   <label className={step === 1 ? "fn-hidden" : "field__label"} htmlFor={`fn-${k}`}>
                     {FIELDS[k].label}*
                   </label>
+                  {k === "phone" && (
+                    <span className="fn-dial">
+                      <span aria-hidden="true">
+                        {country} {list.find((c) => c.code === country)?.dial ?? (country === "US" && "+1")}
+                        <ChevronRight />
+                      </span>
+                      <select
+                        aria-label="Country code"
+                        autoComplete="off"
+                        value={country}
+                        onChange={(e) => {
+                          picked.current = true;
+                          setCountry(e.target.value);
+                          setErrors({ ...errors, phone: undefined });
+                        }}
+                      >
+                        {(list.length ? list : [{ code: country, name: country, dial: "" }]).map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.name} {c.dial && `(${c.dial})`}
+                          </option>
+                        ))}
+                      </select>
+                    </span>
+                  )}
                   <input
                     id={`fn-${k}`}
                     className="field__control"
@@ -204,6 +253,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
                     placeholder={FIELDS[k].placeholder}
                     autoComplete={FIELDS[k].autoComplete}
                     required
+                    onFocus={onStart}
                     value={who[k]}
                     aria-invalid={!!errors[k]}
                     aria-describedby={errors[k] ? `fn-${k}-error` : undefined}
@@ -219,6 +269,14 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
                   )}
                 </div>
               ))}
+              {step === 2 && (
+                <p className="fn-card__contact">
+                  We may email, call, text or WhatsApp you about your project.{" "}
+                  <a href="/privacy/" target="_blank">
+                    Privacy policy
+                  </a>
+                </p>
+              )}
               <div className="fn-step__nav">
                 {step > 1 && back}
                 <button type="submit" className="btn-primary btn-primary--form" disabled={!ready}>

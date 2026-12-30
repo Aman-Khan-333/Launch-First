@@ -11,10 +11,45 @@ const AI_CRAWLER = /OAI-SearchBot|GPTBot|Claude-SearchBot|ClaudeBot|PerplexityBo
 // No text version: AI tools read the normal page or file.
 const NORMAL_ONLY = /^\/(terms|privacy|ai|mvp|thank-you|booked)(\/|$)|\.[a-z0-9]+$/i;
 
+const AD_DAYS = 90;
+
+/**
+ * Someone arriving from an ad: keep its tags for 90 days, the first ad and the last one, so a lead who comes back later
+ * in a new tab still shows which ad it was. Set here because Safari deletes cookies made by a page's own script within days.
+ */
+function rememberAd(request: NextRequest, res: NextResponse) {
+  const q = request.nextUrl.searchParams;
+  const utm: Record<string, string> = {};
+  for (const k of ["source", "medium", "campaign", "term", "content"]) {
+    const v = q.get(`utm_${k}`);
+    if (v) utm[k] = v.slice(0, 200);
+  }
+  const fbclid = q.get("fbclid")?.slice(0, 500);
+  if (!Object.keys(utm).length && !fbclid) return res;
+  let last: { utm?: object; fbc?: string } = {};
+  try {
+    last = JSON.parse(request.cookies.get("lf_last")?.value || "{}");
+  } catch {}
+  const ad = JSON.stringify({
+    utm: Object.keys(utm).length ? utm : last.utm,
+    fbc: fbclid && !last.fbc?.endsWith(`.${fbclid}`) ? `fb.1.${Date.now()}.${fbclid}` : last.fbc,
+  });
+  const options = {
+    path: "/",
+    maxAge: AD_DAYS * 86_400,
+    sameSite: "lax" as const,
+    secure: request.nextUrl.protocol === "https:",
+    domain: /(^|\.)launchfirst\.com$/.test(request.nextUrl.hostname) ? ".launchfirst.com" : undefined,
+  };
+  res.cookies.set("lf_last", ad, options);
+  if (!request.cookies.has("lf_first")) res.cookies.set("lf_first", ad, options);
+  return res;
+}
+
 export function middleware(request: NextRequest) {
   const ua = request.headers.get("user-agent") ?? "";
   const bot = ua.match(AI_USER)?.[0] ?? ua.match(AI_CRAWLER)?.[0];
-  if (!bot) return NextResponse.next();
+  if (!bot) return rememberAd(request, NextResponse.next());
 
   const path = request.nextUrl.pathname;
   const text = AI_USER.test(ua) && process.env.AI_VERSION !== "off" && !NORMAL_ONLY.test(path);

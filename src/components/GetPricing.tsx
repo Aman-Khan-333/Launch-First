@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, ChevronRight, Mail } from "./icons";
 import { Select } from "./Select";
-import { attribution, isTest, track, trackGoogle } from "@/lib/pixel";
+import { attribution, firstAd, isInternal, isTest, trackCustom, trackGoogle } from "@/lib/pixel";
 import { MeetCallButton, Pill } from "./ui";
 
 // Submissions are emailed to this inbox through FormSubmit (formsubmit.co). The very first submission makes
@@ -54,9 +54,8 @@ export function GetPricing() {
 
     setDraft(next);
     setStatus("sent");
-    // One id for the browser pixel and the CRM's server-side report, so Meta counts the lead once.
-    const eventId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    track("Lead", { content_name: "Get pricing form", content_category: next.stage }, eventId);
+    // Its own name: "Lead" means a qualified /mvp lead only
+    if (!isInternal(email)) trackCustom("PricingRequest", { content_name: "Get pricing form", content_category: next.stage });
     trackGoogle("generate_lead", { form_name: "Get pricing form" });
     setErrorDetail("");
     const controller = new AbortController();
@@ -77,7 +76,7 @@ export function GetPricing() {
       method: "POST",
       signal: controller.signal,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, stage, idea, event_id: eventId, page_url: window.location.href, utm, fbc, test: isTest() }),
+      body: JSON.stringify({ name, email, stage, idea, page_url: window.location.href, utm, utm_first: firstAd(), fbc, test: isTest() }),
     })
       .then((r) => r.ok)
       .catch(() => false);

@@ -26,6 +26,11 @@ const sections: LegalSection[] = [
             example, funded startup or pre-seed founder) and what you want to build.
           </li>
           <li>
+            <strong>MVP call form:</strong> your email address, name and phone number, the stage your product is at, when
+            you want to launch and your budget. Each step is saved as you complete it, so we may have your email address
+            even if you don&apos;t finish the form.
+          </li>
+          <li>
             <strong>Booking a scope call:</strong> the details you enter in our calendar, such as your name, email
             address and any notes you add, plus the time you choose.
           </li>
@@ -38,7 +43,8 @@ const sections: LegalSection[] = [
         <ul>
           <li>
             <strong>Usage and device data:</strong> pages you visit, buttons you click, the page you came from, and your
-            browser, device type, IP address and approximate location.
+            browser, device type, IP address and approximate location. We use Microsoft Clarity to record how visitors use
+            our pages, such as clicks, scrolling and mouse movement.
           </li>
           <li>
             <strong>Cookies and similar technologies:</strong> see <a href="#cookies">Cookies and tracking</a> below.
@@ -58,6 +64,11 @@ const sections: LegalSection[] = [
       <ul>
         <li>To reply to your pricing request and send you pricing, our process and a fixed-price proposal.</li>
         <li>To schedule and hold scope calls, and to follow up afterwards.</li>
+        <li>
+          To contact you about your project by email, phone call, text message (SMS) or WhatsApp, using the details you
+          gave us. Message and data rates may apply. You can stop texts at any time by replying STOP, and any other
+          messages by telling us.
+        </li>
         <li>To scope, quote for and deliver projects you engage us for.</li>
         <li>To understand how the website is used and improve it.</li>
         <li>To measure our advertising and show our ads to people likely to be interested.</li>
@@ -103,17 +114,29 @@ const sections: LegalSection[] = [
         </p>
         <ul>
           <li>
-            <strong>FormSubmit</strong>, which delivers pricing form submissions to our inbox.
+            <strong>FormSubmit</strong>, which delivers pricing form submissions to our inbox, and MVP call form details if
+            our own system can&apos;t save them.
           </li>
           <li>
             <strong>Our project studio</strong> (app.launchfirst.com), where pricing requests are recorded as leads so we
             can prepare your estimate.
           </li>
           <li>
-            <strong>LeadConnector</strong>, which powers our booking calendar.
+            <strong>LeadConnector</strong>, which powers our booking calendar and stores our enquiries, emails and text
+            messages.
           </li>
           <li>
-            <strong>Meta Platforms</strong>, through the Meta Pixel, for ad measurement and targeting.
+            <strong>WhatsApp</strong> (Meta Platforms), when we message you there, and phone carriers, when we call or
+            send you an SMS.
+          </li>
+          <li>
+            <strong>Microsoft Clarity</strong> and <strong>Google Analytics</strong>, which show us how the website is
+            used.
+          </li>
+          <li>
+            <strong>Meta Platforms</strong>, through the Meta Pixel and our server, for ad measurement and targeting. When
+            you qualify for a call or book one, this includes your email address, phone number and name in hashed
+            (scrambled) form.
           </li>
           <li>
             <strong>Vercel</strong>, which hosts this website and processes basic request logs.
@@ -134,9 +157,14 @@ const sections: LegalSection[] = [
       <>
         <p>
           This website uses the <strong>Meta Pixel</strong>, which sets cookies and records events such as page views,
-          button and link clicks, pricing form submissions (without the content you type) and booked calls. Meta may
+          button and link clicks, form submissions (without your answers) and booked calls. Meta may
           combine this with information it holds about you under its own privacy policy. Our booking calendar and
           hosting provider may also set cookies needed for them to work.
+        </p>
+        <p>
+          <strong>Microsoft Clarity</strong> and <strong>Google Analytics</strong> set cookies to measure visits, and
+          Clarity records how pages are used. If you arrive from one of our ads, we also keep which ad it was in a cookie
+          for 90 days.
         </p>
         <p>You can control cookies by:</p>
         <ul>
@@ -253,7 +281,7 @@ export default function PrivacyPage() {
     <LegalPage
       label="Legal"
       title="Privacy Policy"
-      updated="November 25, 2026"
+      updated="December 30, 2026"
       intro={
         <p>
           This Privacy Policy explains how LaunchFirst (&quot;LaunchFirst&quot;, &quot;we&quot;, &quot;us&quot;)

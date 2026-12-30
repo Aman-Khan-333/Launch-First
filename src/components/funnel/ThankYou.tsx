@@ -27,7 +27,7 @@ export function ThankYou() {
     const qualified = fit === "1" && !!saved?.qualified;
     setSession(qualified ? saved : null);
     setReady(true);
-    if (qualified) return sendLead(saved!.leadId);
+    if (qualified) return sendLead(saved!);
   }, [fit]);
 
   const useBackup = useCallback(() => setBackup(calendarUrl(BOOKING_URL)), []);

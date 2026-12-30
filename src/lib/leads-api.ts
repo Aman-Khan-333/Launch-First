@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { isInternal } from "./pixel";
 
 /**
  * Server only: the leads API behind /api/lead, /api/slots and /api/book. It saves leads to the CRM (GHL), lists the free
@@ -18,13 +19,16 @@ export function refuse(req: NextRequest): { error: string; status: number } | nu
   return null;
 }
 
-/** A test: the visitor's tab says so (/mvp/?test=1), or the request comes from the preview or a local copy. The leads API then saves everything, tags the contact "test" and tells Meta nothing. */
+/** A test: the visitor's tab says so (/mvp/?test=1), the email is our own or made up, or the request comes from the preview or a local copy. The leads API then saves everything, tags the contact "test" and tells Meta nothing. */
 export const testing = (req: NextRequest, b: Record<string, unknown>) =>
-  b.test === true || !ALLOWED[0].test(req.headers.get("origin") || "") ? { test: true } : {};
+  b.test === true || isInternal(clip(b.email, 200)) || !ALLOWED[0].test(req.headers.get("origin") || "") ? { test: true } : {};
 
 /** Tracking only the server can see: the visitor's own IP and browser, and the Meta cookies. */
 export const visitor = (req: NextRequest, b: Record<string, unknown>) => ({
   utm: b.utm && typeof b.utm === "object" ? b.utm : undefined,
+  // Not in the leads API's document yet, so ignored until it reads them: the first ad, and the form's own id for this person
+  utm_first: b.utm_first && typeof b.utm_first === "object" ? b.utm_first : undefined,
+  lead_id: clip(b.lead_id, 100),
   fbc: req.cookies.get("_fbc")?.value || clip(b.fbc, 300),
   fbp: req.cookies.get("_fbp")?.value || "",
   client_ip: (req.headers.get("x-forwarded-for") || "").split(",")[0].trim(),

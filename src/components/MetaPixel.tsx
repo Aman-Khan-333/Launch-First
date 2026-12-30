@@ -23,11 +23,12 @@ const labelOf = (el: Element) =>
   (el.getAttribute("aria-label") || (el as HTMLElement).innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
 
 /**
- * Loads on launchfirst.com only, so previews and local testing don't count as visits.
+ * Loads on launchfirst.com only, so previews and local testing don't count as visits. Nor do broken file links, such as
+ * /images/x.webp-4, which show the 404 page.
  * Meta pixel: the base code (PageView), plus the events the ads are measured on.
  * - PageView on every page, including client-side navigations
  * - ViewContent on a case study
- * - Lead when the pricing form is sent (fired in GetPricing)
+ * - PricingRequest when the pricing form is sent (fired in GetPricing). "Lead" is kept for qualified /mvp leads
  * - Schedule when a scope call is booked in the calendar
  * - Contact when the email address is clicked
  * - BookCallClick when a "Book a call" button opens the calendar
@@ -35,7 +36,7 @@ const labelOf = (el: Element) =>
  * The ad funnel (/mvp, /thank-you, /booked) sends only PageView from here: its Lead and Schedule are in lib/funnel.ts.
  * Meta's own automatic button-click events are off there (autoConfig), and someone who is not a fit sends Meta nothing
  * at all from that answer on (silenceMeta in MvpForm). On a reload the answers saved in the session decide, never the
- * address: changing ?fit=0 to ?fit=1 sends nothing. A test visit (window.lfTest, layout.tsx) never loads the pixel.
+ * address (nor for our own team's emails): changing ?fit=0 to ?fit=1 sends nothing. A test visit (window.lfTest, layout.tsx) never loads the pixel.
  */
 export function MetaPixel() {
   const pathname = usePathname();
@@ -91,13 +92,13 @@ export function MetaPixel() {
   return (
     <>
       <Script id="meta-pixel" strategy="afterInteractive">
-        {`if(!window.lfTest&&/(^|\\.)launchfirst\\.com$/.test(location.hostname)){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        {`if(!window.lfTest&&!/\\.[\\w-]+$/.test(location.pathname)&&/(^|\\.)launchfirst\\.com$/.test(location.hostname)){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
 n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 if(/^\\/(mvp|thank-you|booked)\\/?$/.test(location.pathname))fbq('set','autoConfig',false,'${PIXEL_ID}');
-var fit;try{fit=JSON.parse(sessionStorage.getItem('lf_funnel')||'{}').qualified}catch(e){}
-if(fit===false||(/^\\/thank-you/.test(location.pathname)&&fit!==true))fbq('consent','revoke');
+var fit,own;try{var s=JSON.parse(sessionStorage.getItem('lf_funnel')||'{}');fit=s.qualified;own=s.internal}catch(e){}
+if(fit===false||own||(/^\\/thank-you/.test(location.pathname)&&fit!==true))fbq('consent','revoke');
 fbq('init','${PIXEL_ID}');fbq('track','PageView');}`}
       </Script>
       <noscript>

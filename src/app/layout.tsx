@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(q,s){try{if(/^\\/mvp\\/?$/.test(location.pathname)){if(/[?&]test=1(&|$)/.test(q))s().setItem('lf_test','1');if(/[?&]test=0(&|$)/.test(q))s().removeItem('lf_test')}window.lfTest=s().getItem('lf_test')==='1'}catch(e){window.lfTest=/[?&]test=1(&|$)/.test(q)}})(location.search,function(){return sessionStorage});
-if(!window.lfTest&&/(^|\\.)launchfirst\\.com$/.test(location.hostname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-P5MKJ333');
+if(!window.lfTest&&!/\\.[\\w-]+$/.test(location.pathname)&&/(^|\\.)launchfirst\\.com$/.test(location.hostname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-P5MKJ333');
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`,
           }}
         />

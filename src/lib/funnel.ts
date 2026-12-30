@@ -1,4 +1,4 @@
-import { attribution, isTest, rememberAttribution, track, trackGoogle } from "./pixel";
+import { attribution, describeVisitor, firstAd, isInternal, isTest, rememberAttribution, sha256, track, trackGoogle } from "./pixel";
 
 /**
  * The Meta ad funnel: /mvp (landing page with the lead form) -> /thank-you (calendar, or a note) -> /booked.
@@ -62,9 +62,15 @@ export type Session = {
   qualified: boolean;
   leadId: string;
   answers?: Answers;
+  /** Two letters, from the phone field */
+  country?: string;
+  /** Our own or a made-up address: Meta hears nothing (also read by the pixel's base code) */
+  internal?: boolean;
 };
 const SESSION = "lf_funnel";
-const LEAD_SENT = "lf_lead_sent";
+const LEAD_SAVED = "lf_lead_saved"; // the event id of a qualified lead the CRM has saved: only then may Meta hear about it
+const LEAD_SENT = "lf_lead_sent"; // that id, once the browser has sent its Lead
+const COUNTED = "lf_counted"; // hashed emails and phones this browser has already sent a Lead for (kept after the tab)
 const STEPS_SENT = "lf_steps_sent"; // form steps already reported to Google Analytics
 const BOOKING = "lf_booking"; // a booking just went through and its Schedule hasn't been sent yet
 const BOOKED = "lf_booked"; // a booking in this session has been reported
@@ -140,18 +146,22 @@ export function withClick(base: string | URL) {
 
 /* ---------- Saving to the CRM ---------- */
 
+type Saved = { ok: boolean; event_id?: string; retry?: boolean };
+
 /** Saves one step. Never throws: a failed save is logged and the visitor carries on. */
 export async function saveStep(
   step: Step,
   who: { name: string; email: string; phone: string; honey?: string },
   answers: Answers,
   leadId: string,
-) {
+  counted = false,
+): Promise<Saved> {
   const { utm, fbc } = attribution();
   try {
     const res = await fetch("/api/lead/", {
       method: "POST",
       keepalive: true, // finishes even if the tab is closed
+      signal: AbortSignal.timeout?.(35_000), // longer than /api/lead takes with its own retry: past it, count as failed
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         form: "mvp",
@@ -162,15 +172,82 @@ export async function saveStep(
         _honey: who.honey,
         ...answers,
         event_id: leadId,
+        lead_id: leadId,
+        counted,
         test: isTest(),
         page_url: `${window.location.origin}/mvp/`, // a save can run after /thank-you has opened
         utm,
+        utm_first: firstAd(),
         fbc,
       }),
     });
     if (!res.ok) console.error(`Lead form: step ${step} was not saved (${res.status})`);
+    const json = await res.json().catch(() => ({}));
+    return { ok: res.ok && !!json.ok, event_id: json.event_id, retry: res.status === 429 || res.status >= 500 };
   } catch {
     console.error(`Lead form: step ${step} was not saved (network)`);
+    return { ok: false, retry: true };
+  }
+}
+
+const RETRY_MS = [2000, 6000]; // after the first try, and after the second
+
+/** People this browser has sent a Lead for, by email or phone, as hashes. */
+const marksOf = (who: { email: string; phone: string }) =>
+  Promise.all([who.email.trim().toLowerCase(), who.phone.replace(/\D/g, "")].filter(Boolean).map(sha256)).catch(() => [] as string[]);
+const countedMarks = (): string[] => {
+  try {
+    return JSON.parse(localStorage.getItem(COUNTED) || "[]");
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * The save that finishes the form: tried up to three times, and the team gets an email if none works. The Lead waits for
+ * it (sendLead), so Meta never counts someone we don't have. The same person is counted once, however often they apply.
+ */
+export async function saveLast(step: Step, who: Parameters<typeof saveStep>[1], answers: Answers, leadId: string) {
+  write(LEAD_SAVED, null);
+  const marks = await marksOf(who);
+  const known = countedMarks();
+  const counted = marks.some((m) => known.includes(m));
+  let saved = await saveStep(step, who, answers, leadId, counted);
+  for (const ms of RETRY_MS) {
+    if (saved.ok || !saved.retry) break;
+    await new Promise((done) => window.setTimeout(done, ms));
+    saved = await saveStep(step, who, answers, leadId, counted);
+  }
+  if (!saved.ok) return alertTeam(who, answers);
+  if (!saved.event_id) return; // not a fit, a test, or counted before
+  write(LEAD_SAVED, saved.event_id);
+  try {
+    localStorage.setItem(COUNTED, JSON.stringify([...known, ...marks].slice(-40)));
+  } catch {}
+}
+
+/** The CRM didn't take a lead: email it to the team, the way the pricing form's requests arrive. */
+async function alertTeam(who: { name: string; email: string; phone: string; honey?: string }, answers: Answers) {
+  if (who.honey) return;
+  try {
+    await fetch("https://formsubmit.co/ajax/info@launchfirst.com", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        "What happened": "The /mvp form could not save this lead to the CRM. Please add it by hand.",
+        "Full name": who.name,
+        email: who.email,
+        Phone: who.phone,
+        Answers: answersText(answers),
+        Fit: isQualified(answers) ? "Yes" : "No",
+        _subject: `${isTest() ? "[Test] " : ""}Lead not saved to the CRM: ${who.name}`,
+        _template: "table",
+        _captcha: "false",
+      }),
+    });
+  } catch {
+    console.error("Lead form: the team could not be told either");
   }
 }
 
@@ -202,10 +279,10 @@ export function trackStep(step: keyof typeof STEP_EVENTS) {
 
 /* ---------- Conversions ---------- */
 
-/** Runs `send` once the Meta pixel exists (it loads after the page). Returns a cancel function. */
-function whenPixelReady(send: () => void) {
+/** Runs `send` once the Meta pixel exists (it loads after the page) and `also` is true. Returns a cancel function. */
+function whenPixelReady(send: () => void, also = () => true) {
   if (isTest()) return () => {}; // the pixel never loads
-  const ready = () => typeof (window as Window & { fbq?: unknown }).fbq === "function";
+  const ready = () => typeof (window as Window & { fbq?: unknown }).fbq === "function" && also();
   if (ready()) {
     send();
     return () => {};
@@ -218,14 +295,20 @@ function whenPixelReady(send: () => void) {
   return () => window.clearInterval(timer);
 }
 
-/** Lead: qualified visitors only, once per session. The id matches the one the CRM reports from the server. */
-export function sendLead(leadId: string) {
-  return whenPixelReady(() => {
-    if (read(LEAD_SENT)) return;
-    write(LEAD_SENT, "1");
-    track("Lead", { content_name: "MVP form" }, leadId);
-    trackGoogle("generate_lead", { form_name: "MVP form" });
-  });
+/** Lead: qualified visitors only, once, after the CRM has saved them. The id is the one the CRM reports from the server. */
+export function sendLead(s: Session) {
+  if (s.internal) return () => {};
+  return whenPixelReady(
+    async () => {
+      const id = read(LEAD_SAVED);
+      if (!id || read(LEAD_SENT) === id) return;
+      write(LEAD_SENT, id);
+      await describeVisitor(s);
+      track("Lead", { content_name: "MVP form" }, id);
+      trackGoogle("generate_lead", { form_name: "MVP form" });
+    },
+    () => !!read(LEAD_SAVED),
+  );
 }
 
 /** `id`: the event id of a booking made through /api/book, which the server has reported to Meta under the same id. */
@@ -259,7 +342,7 @@ export const readCall = (): Call | null => {
 };
 
 /** Books a call time. `error` is one of the leads API's codes, or "network". */
-export async function bookCall(start_time: string, s: Session): Promise<{ ok: boolean; error?: string; event_id?: string }> {
+export async function bookCall(start_time: string, s: Session, form_email: string): Promise<{ ok: boolean; error?: string; event_id?: string }> {
   const { utm, fbc } = attribution();
   try {
     const res = await fetch("/api/book/", {
@@ -270,10 +353,13 @@ export async function bookCall(start_time: string, s: Session): Promise<{ ok: bo
         name: s.name,
         email: s.email,
         phone: s.phone,
+        form_email,
+        lead_id: s.leadId,
         ...s.answers,
         test: isTest(),
         page_url: `${window.location.origin}/thank-you/`,
         utm,
+        utm_first: firstAd(),
         fbc,
       }),
     });
@@ -289,11 +375,13 @@ export async function bookCall(start_time: string, s: Session): Promise<{ ok: bo
  */
 export function sendSchedule(calendarOrigin: string) {
   const id = read(BOOKING) || (!read(BOOKED) && document.referrer.startsWith(calendarOrigin) ? newId() : null);
-  if (!id) return () => {};
-  return whenPixelReady(() => {
+  const s = readSession();
+  if (!id || s?.internal) return () => {};
+  return whenPixelReady(async () => {
     if (!read(BOOKING) && read(BOOKED)) return;
     write(BOOKING, null);
     write(BOOKED, "1");
+    if (s) await describeVisitor(s);
     track("Schedule", { content_name: "Free scope call" }, id);
     trackGoogle("schedule_call", { method: "MVP form" });
   });

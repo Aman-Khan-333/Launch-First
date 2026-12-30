@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { bookCall, CALL_MINUTES, checkDetail, markBooked, saveCall, trackStep, type Session } from "@/lib/funnel";
+import { bookCall, CALL_MINUTES, checkDetail, markBooked, saveCall, saveSession, trackStep, type Session } from "@/lib/funnel";
+import { fullPhone } from "@/lib/phone";
+import { isInternal } from "@/lib/pixel";
 import { CalendarCheckIcon, Check, ChevronRight, ClockIcon, GoogleMeetLogo } from "../icons";
 
 type Slots = Record<string, string[]>; // "2026-12-30" -> the day's start times, exactly as the leads API sent them
@@ -170,17 +172,26 @@ export function Calendar({ session, onDown }: { session: Session; onDown: () => 
       const error = checkDetail[f.id](clean[f.id]);
       if (error) wrong[f.id] = error;
     }
+    setBusy(true); // a second press can't slip in while the number is checked
+    const full = wrong.phone ? null : await fullPhone(clean.phone, session.country ?? "US");
+    if (full) clean.phone = full.phone;
+    else wrong.phone ??= "That number doesn’t look right. Please start with + and your country code.";
     setErrors(wrong);
     const first = FIELDS.find((f) => wrong[f.id]);
-    if (first) return document.getElementById(`cal-${first.id}`)?.focus();
+    if (first) {
+      setBusy(false);
+      return void setTimeout(() => document.getElementById(`cal-${first.id}`)?.focus()); // once the field is enabled again
+    }
 
-    setBusy(true);
     setNote("");
-    const res = await bookCall(slot, { ...session, ...clean });
-    // "duplicate_booking": an earlier press already booked this time, and has been reported
+    const now = { ...session, ...clean, internal: isInternal(clean.email) };
+    const res = await bookCall(slot, now, session.email);
+    // "duplicate_booking": an earlier press already booked this time
     if (res.ok || res.error === "duplicate_booking") {
       saveCall({ start: slot, timezone: zone });
-      if (res.ok) markBooked(res.event_id);
+      saveSession(now); // Schedule is about the details on the booking
+      // The server's own id, on a repeat too, so Meta counts one Schedule. Without it the server's report stands alone
+      if (res.event_id) markBooked(res.event_id);
       router.push("/booked/");
       return;
     }

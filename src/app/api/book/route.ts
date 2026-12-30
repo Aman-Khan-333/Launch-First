@@ -19,6 +19,7 @@ export async function POST(req: NextRequest) {
   const start_time = clip(b.start_time, 40);
   const email = clip(b.email, 200);
   const phone = clip(b.phone, 40);
+  const form_email = isEmail(clip(b.form_email, 200)) ? clip(b.form_email, 200).toLowerCase() : "";
   const [first, ...rest] = clip(b.name, 160).split(/\s+/);
   if (!SLOT.test(start_time) || !isEmail(email) || !isPhone(phone) || !first)
     return NextResponse.json({ ok: false, error: "validation_failed" }, { status: 400 });
@@ -29,7 +30,10 @@ export async function POST(req: NextRequest) {
     phone: phone.replace(/[^\d+]/g, ""),
     first_name: first.slice(0, 80),
     last_name: rest.join(" ").slice(0, 80),
-    notes: answersText(b),
+    notes: [answersText(b), form_email && form_email !== email.toLowerCase() && `Filled in the form as: ${form_email}`]
+      .filter(Boolean)
+      .join("\n"),
+    form_email, // which lead this is, when they book with another address
     page_url: clip(b.page_url, 500),
     ...visitor(req, b),
     ...testing(req, b),
@@ -48,7 +52,8 @@ export async function POST(req: NextRequest) {
     // An answer we can't read may still be a booking: never invite a second one
     const error = json.ok ? undefined : json.error || (res.status >= 500 || res.ok ? "booking_unconfirmed" : "failed");
     return NextResponse.json(
-      { ok: !!json.ok, error, start_time: json.start_time, event_id: json.event_id },
+      // GHL's own id for the booking. On a duplicate it is there only when the leads API sends the first booking's id back
+      { ok: !!json.ok, error, start_time: json.start_time, event_id: json.event_id || (json.appointment_id && `schedule-${json.appointment_id}`) },
       { status: json.ok || !res.ok ? res.status : 502 },
     );
   } catch {
