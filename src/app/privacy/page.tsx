@@ -27,8 +27,8 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>MVP call form:</strong> your email address, name and phone number, the stage your product is at, when
-            you want to launch and your budget. Each step is saved as you complete it, so we may have your email address
-            even if you don&apos;t finish the form.
+            you want to launch and your budget. If you leave before finishing, we may keep what you entered so far. If your
+            answers show we aren&apos;t the right fit, we don&apos;t save them.
           </li>
           <li>
             <strong>Booking a scope call:</strong> the details you enter in our calendar, such as your name, email

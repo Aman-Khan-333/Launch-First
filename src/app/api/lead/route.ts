@@ -9,16 +9,15 @@ import { clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api
  */
 
 /**
- * The /mvp form saves after every step: step 1 creates the contact from the email alone, step 2 adds name and phone,
- * steps 3-6 the answers (matched on email). The leads API reports a Lead to Meta only when it gets an event_id, so that
+ * The /mvp form saves once: when someone who is a fit finishes, or when a visitor leaves halfway (marked incomplete).
+ * Someone who is not a fit is never passed on, to the CRM or anywhere else. The leads API reports a Lead to Meta only when it gets an event_id, so that
  * is sent once: when a qualified visitor finishes. Its only field for the answers is `message`.
  */
 function funnelFields(b: Record<string, unknown>) {
   const launch_timeline = pick(b.launch_timeline, TIMELINES);
   const budget = pick(b.budget, BUDGETS);
   const finished = (b.step === LAST_STEP && !!budget) || isTooLate({ launch_timeline });
-  const reasons = notFit({ launch_timeline, budget });
-  const qualified = finished && !reasons.length;
+  const qualified = finished && !notFit({ launch_timeline, budget }).length;
   const fit = !finished ? "incomplete" : qualified ? "yes" : "no";
   return {
     form_name: "MVP form (/mvp)",
@@ -31,7 +30,7 @@ function funnelFields(b: Record<string, unknown>) {
     fit,
     tags: [{ yes: "web-qualified", no: "web-nofit", incomplete: "web-incomplete" }[fit]],
     phone: clip(b.phone, 40).replace(/[^\d+]/g, ""),
-    message: [finished && `Fit: ${qualified ? "qualified" : `not qualified (${reasons.join(", ")})`}`, answersText(b)]
+    message: [qualified && "Fit: qualified", answersText(b)]
       .filter(Boolean)
       .join("\n"),
     // Once per person: `counted` says this browser already sent a Lead for the same email or phone
@@ -56,6 +55,7 @@ export async function POST(req: NextRequest) {
 
   const test = testing(req, b);
   const mvp = funnel ? funnelFields(b) : undefined;
+  if (mvp?.fit === "no") return NextResponse.json({ ok: true });
   const body = {
     email,
     first_name: (first || "").slice(0, 80),

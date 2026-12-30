@@ -204,7 +204,7 @@ const countedMarks = (): string[] => {
 };
 
 /**
- * The save that finishes the form: tried up to three times, and the team gets an email if none works. The Lead waits for
+ * The save that finishes the form, for people who are a fit: tried up to three times, and the team gets an email if none works. The Lead waits for
  * it (sendLead), so Meta never counts someone we don't have. The same person is counted once, however often they apply.
  */
 export async function saveLast(step: Step, who: Parameters<typeof saveStep>[1], answers: Answers, leadId: string) {
@@ -219,7 +219,7 @@ export async function saveLast(step: Step, who: Parameters<typeof saveStep>[1], 
     saved = await saveStep(step, who, answers, leadId, counted);
   }
   if (!saved.ok) return alertTeam(who, answers);
-  if (!saved.event_id) return; // not a fit, a test, or counted before
+  if (!saved.event_id) return; // a test, or counted before
   write(LEAD_SAVED, saved.event_id);
   try {
     localStorage.setItem(COUNTED, JSON.stringify([...known, ...marks].slice(-40)));
@@ -240,7 +240,6 @@ async function alertTeam(who: { name: string; email: string; phone: string; hone
         email: who.email,
         Phone: who.phone,
         Answers: answersText(answers),
-        Fit: isQualified(answers) ? "Yes" : "No",
         _subject: `${isTest() ? "[Test] " : ""}Lead not saved to the CRM: ${who.name}`,
         _template: "table",
         _captcha: "false",

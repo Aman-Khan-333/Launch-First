@@ -27,7 +27,7 @@ type Field = keyof typeof FIELDS;
 const SAVE_WAIT_MS = 4000;
 
 /**
- * The hero card (on phones its first step is only a title, an email field and a button on a black block): email first (saved at once), then name and phone, then three one-tap questions, then /thank-you.
+ * The hero card (on phones its first step is only a title, an email field and a button on a black block): email first, then name and phone, then three one-tap questions, then /thank-you.
  * `children` is the proof line at the foot of the card, the same on every step.
  */
 export function MvpForm({ children }: { children?: React.ReactNode }) {
@@ -46,8 +46,21 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
   const card = useRef<HTMLDivElement>(null);
   const honey = useRef("");
   const leadId = useRef("");
-  // Saves go out one after another, so a later step never reaches the CRM before the contact exists
-  const saves = useRef<Promise<unknown>>(Promise.resolve());
+  // What someone has filled in so far. It stays in the browser until we know they are a fit: people who aren't are never
+  // sent to the CRM or anywhere else (30 Dec 2026). Someone who leaves halfway is saved as they go, marked incomplete.
+  const unfinished = useRef<{ step: Step; person: typeof who; answers: Answers } | null>(null);
+  useEffect(() => {
+    const leave = () => {
+      const u = unfinished.current;
+      unfinished.current = null;
+      if (u) void saveStep(u.step, { ...u.person, honey: honey.current }, u.answers, leadId.current);
+    };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave(); // a link inside the site
+    };
+  }, []);
 
   useEffect(() => {
     captureClick();
@@ -80,12 +93,6 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     if (window.matchMedia("(max-width: 640px)").matches) card.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [step]);
 
-  const save = (n: Step, person: typeof who, a: Answers, last = false) => {
-    const send: (...args: Parameters<typeof saveStep>) => Promise<unknown> = last ? saveLast : saveStep;
-    saves.current = saves.current.then(() => send(n, { ...person, honey: honey.current }, a, leadId.current));
-    return atMost(SAVE_WAIT_MS, saves.current);
-  };
-
   const go = (n: Step) => {
     moved.current = true;
     setStep(n);
@@ -116,7 +123,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     onStart(); // when the browser filled the email in by itself
     leadId.current ||= newId();
     setWho(person);
-    save(step, person, answers);
+    unfinished.current = { step, person, answers };
     trackStep(step);
     go((step + 1) as Step);
   };
@@ -127,17 +134,18 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
     setAnswers(next);
     // Launching too far away: done here, the budget would change nothing
     if (step < LAST_STEP && !isTooLate(next)) {
-      save(step, who, next);
+      unfinished.current = { step, person: who, answers: next };
       trackStep(step);
       go((step + 1) as Step);
       return;
     }
     trackStep(step);
     setBusy(true);
+    unfinished.current = null;
     const qualified = isQualified(next);
-    silenceMeta(!qualified); // saved to the CRM as usual, but no Meta events for someone who is not a fit
+    silenceMeta(!qualified); // no Meta events for someone who is not a fit
     saveSession({ ...who, qualified, leadId: leadId.current, answers: next, country, internal: isInternal(who.email) });
-    await save(step, who, next, true);
+    if (qualified) await atMost(SAVE_WAIT_MS, saveLast(step, { ...who, honey: honey.current }, next, leadId.current));
     router.push(`/thank-you/?fit=${qualified ? 1 : 0}`);
   };
 

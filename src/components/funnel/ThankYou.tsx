@@ -6,7 +6,6 @@ import { calendarUrl, markBooked, readSession, sendLead, trackStep, type Session
 import { BOOKING_URL, PrimaryButton } from "../ui";
 import { Calendar } from "./Calendar";
 import { OneFounder } from "./FounderVideo";
-import { Ticks } from "./FunnelParts";
 
 const CALENDAR_ORIGIN = new URL(BOOKING_URL).origin;
 
@@ -52,19 +51,13 @@ export function ThankYou() {
     return (
       <div className="fn-simple__body container">
         <h1 className="h1">
-          Thanks. <span className="fn-mark">We’ve got your details.</span>
+          Thanks. <span className="fn-mark">We’re not the right fit yet.</span>
         </h1>
-        <p className="lead">Look out for an email from us with next steps.</p>
-        <Ticks
-          items={[
-            "We’ll review what you’re building",
-            "You’ll get a short email with a plan to get there",
-            "Reply to it anytime with questions",
-          ]}
-        />
+        {/* No promise of an email: nothing they entered is kept or sent */}
+        <p className="lead">We build MVPs from $4,000, for founders launching in the next 3 months. If your plans change, come back and book a call.</p>
         {/* Something to do next. Same tab on purpose: a new one would forget that Meta must hear nothing (silenceMeta) */}
         <section className="fn-stories fn-meanwhile">
-          <h2>While you wait, meet a founder we built for</h2>
+          <h2>Meet a founder we built for</h2>
           <OneFounder />
           <PrimaryButton href="/blog/mvp-development-process/">How an MVP gets built</PrimaryButton>
         </section>
