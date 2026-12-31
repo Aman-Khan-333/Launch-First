@@ -342,7 +342,7 @@ export const readCall = (): Call | null => {
 };
 
 /** Books a call time. `error` is one of the leads API's codes, or "network". */
-export async function bookCall(start_time: string, s: Session, form_email: string): Promise<{ ok: boolean; error?: string; event_id?: string }> {
+export async function bookCall(start_time: string, timezone: string, s: Session, form_email: string): Promise<{ ok: boolean; error?: string; event_id?: string }> {
   const { utm, fbc } = attribution();
   try {
     const res = await fetch("/api/book/", {
@@ -350,6 +350,7 @@ export async function bookCall(start_time: string, s: Session, form_email: strin
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         start_time,
+        timezone,
         name: s.name,
         email: s.email,
         phone: s.phone,

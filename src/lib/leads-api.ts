@@ -47,4 +47,17 @@ export const leadsApi = (path: "/lead" | "/calendar/slots" | "/book", body: unkn
 /** Meta already has this event for this person (a repeat, another device, or an instant form first), so the browser must not send its own. */
 export const alreadyReported = (json: { meta?: { reason?: string } | null }) => json.meta?.reason === "already_reported";
 
+/** A real IANA time zone, such as "Europe/London", or nothing. */
+export function zoneOf(v: unknown) {
+  const zone = clip(v, 60);
+  try {
+    return zone && new Intl.DateTimeFormat("en-US", { timeZone: zone }) ? zone : "";
+  } catch {
+    return "";
+  }
+}
+
+/** The visitor's time zone from their IP address (31 Dec 2026). Empty on a local copy. */
+export const ipZone = (req: NextRequest) => zoneOf(req.headers.get("x-vercel-ip-timezone"));
+
 export const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { toDashboard } from "@/lib/dashboard";
 import { answersText, isEmail, isPhone, pick, BUDGETS, STAGES, TIMELINES } from "@/lib/funnel";
-import { alreadyReported, clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
+import { alreadyReported, clip, ipZone, leadsApi, pause, refuse, testing, visitor, zoneOf } from "@/lib/leads-api";
 
 export const maxDuration = 60;
 
@@ -26,13 +26,16 @@ export async function POST(req: NextRequest) {
   if (!SLOT.test(start_time) || !isEmail(email) || !isPhone(phone) || !first)
     return NextResponse.json({ ok: false, error: "validation_failed" }, { status: 400 });
 
+  const timezone = zoneOf(b.timezone) || ipZone(req); // the one the calendar showed when they booked
+
   const body = {
     start_time,
+    timezone,
     email,
     phone: phone.replace(/[^\d+]/g, ""),
     first_name: first.slice(0, 80),
     last_name: rest.join(" ").slice(0, 80),
-    notes: [answersText(b), form_email && form_email !== email.toLowerCase() && `Filled in the form as: ${form_email}`]
+    notes: [answersText(b), timezone && `Time zone: ${timezone}`, form_email && form_email !== email.toLowerCase() && `Filled in the form as: ${form_email}`]
       .filter(Boolean)
       .join("\n"),
     form_email, // which lead this is, when they book with another address

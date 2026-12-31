@@ -148,8 +148,8 @@ const AD_PAGE: (Pick<FounderClip, "name"> & Partial<FounderClip>)[] = [
     role: "Founder, Crosena",
     thumb: "/images/testimonials/michael-odamibohin.jpg",
   },
-  // Role as said in the video: "a fractional chief growth officer". No company is named.
-  { name: "Chris Prouty", role: "Fractional Chief Growth Officer", thumb: "/images/testimonials/chris-prouty.jpg" },
+  // Role as said in the video: "a fractional chief growth officer", shortened to stay on one line on phones. The company name is from the user, not in the video.
+  { name: "Chris Prouty", role: "Fractional CGO, Safety Nexus", thumb: "/images/testimonials/chris-prouty.jpg" },
   { name: "Godswill Peter" },
   { name: "Todd Degner" },
   { name: "Jason Hole", role: "Founder, Herd", thumb: "/images/testimonials/jason-hole.jpg" },

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { toDashboard } from "@/lib/dashboard";
 import { answersText, BUDGETS, isEmail, isTooLate, LAST_STEP, notFit, pick, STAGES, TIMELINES } from "@/lib/funnel";
-import { alreadyReported, clip, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
+import { alreadyReported, clip, ipZone, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
 
 /**
  * Pricing-form leads to the CRM (GHL) through the leads API. The ingest key lives only here, on the
@@ -16,7 +16,7 @@ import { alreadyReported, clip, leadsApi, pause, refuse, testing, visitor } from
  * kept in our own dashboard, never passed on to the CRM, Meta or anyone else. The leads API reports a Lead to Meta only when it gets an event_id, so that
  * is sent once: when a qualified visitor finishes. Its only field for the answers is `message`.
  */
-function funnelFields(b: Record<string, unknown>) {
+function funnelFields(b: Record<string, unknown>, timezone: string) {
   const launch_timeline = pick(b.launch_timeline, TIMELINES);
   const budget = pick(b.budget, BUDGETS);
   const finished = (b.step === LAST_STEP && !!budget) || isTooLate({ launch_timeline });
@@ -33,7 +33,8 @@ function funnelFields(b: Record<string, unknown>) {
     fit,
     tags: ["web-qualified"], // only people who are a fit are sent on
     phone: clip(b.phone, 40).replace(/[^\d+]/g, ""),
-    message: [qualified && "Fit: qualified", answersText(b)]
+    timezone, // for the contact's time zone in GHL; `message` shows it until the leads API reads this
+    message: [qualified && "Fit: qualified", answersText(b), timezone && `Time zone: ${timezone}`]
       .filter(Boolean)
       .join("\n"),
     // Once per person: `counted` says this browser already sent a Lead for the same email or phone
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
   const [first, ...rest] = clip(b.name, 160).split(/\s+/);
 
   const test = testing(req, b);
-  const mvp = funnel ? funnelFields(b) : undefined;
+  const mvp = funnel ? funnelFields(b, ipZone(req)) : undefined;
   const entry = {
     type: "entry" as const,
     lead_id: clip(b.lead_id, 100) || randomUUID(), // the pricing form has no id of its own

@@ -50,6 +50,17 @@ function weeksOf(month: string) {
   return weeks;
 }
 
+const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
+
+/** The time zone of the visitor's IP address; the device's own when that isn't known or takes too long. */
+async function findZone() {
+  try {
+    const { timezone } = await (await fetch("/api/timezone/", { signal: AbortSignal.timeout(2500) })).json();
+    if (timezone && new Intl.DateTimeFormat("en-US", { timeZone: timezone })) return timezone as string;
+  } catch {}
+  return deviceZone();
+}
+
 async function loadBlock(from: string, timezone: string, fresh: boolean): Promise<Slots> {
   const res = await fetch("/api/slots/", {
     method: "POST",
@@ -67,7 +78,7 @@ async function loadBlock(from: string, timezone: string, fresh: boolean): Promis
  */
 export function Calendar({ session, onDown }: { session: Session; onDown: () => void }) {
   const router = useRouter();
-  const [zone, setZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York");
+  const [zone, setZone] = useState(deviceZone);
   const [zones, setZones] = useState<string[]>([]);
   const [today, setToday] = useState(() => todayIn(zone));
   const [month, setMonth] = useState(() => today.slice(0, 7));
@@ -114,8 +125,16 @@ export function Calendar({ session, onDown }: { session: Session; onDown: () => 
   );
 
   useEffect(() => {
-    void load(Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York", 1, "");
+    let gone = false;
+    void findZone().then((found) => {
+      if (gone || run.current) return; // left, or already picked one
+      setZone(found);
+      void load(found, 1, "");
+    });
     setZones(Intl.supportedValuesOf?.("timeZone") ?? []);
+    return () => {
+      gone = true;
+    };
   }, [load]);
 
   const lastMonth = addDays(today, BLOCK * BLOCKS - 1).slice(0, 7);
@@ -185,7 +204,7 @@ export function Calendar({ session, onDown }: { session: Session; onDown: () => 
 
     setNote("");
     const now = { ...session, ...clean, internal: isInternal(clean.email) };
-    const res = await bookCall(slot, now, session.email);
+    const res = await bookCall(slot, zone, now, session.email);
     // "duplicate_booking": an earlier press already booked this time
     if (res.ok || res.error === "duplicate_booking") {
       saveCall({ start: slot, timezone: zone });
