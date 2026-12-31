@@ -142,10 +142,10 @@ export const testimonials: VideoTestimonial[] = [
 // The ad page (/mvp) shows only these six, with its own edits of the videos (31 Dec 2026): each opens with a reel of the
 // founder's best lines, up to introSeconds. The home and service pages keep the videos listed above.
 const AD_PAGE: (Pick<FounderClip, "name" | "introSeconds"> & Partial<FounderClip>)[] = [
-  // The company isn't named in the video: "a software as a service AI company" for studying and working abroad.
+  // crosena.com: AI platform that matches people to scholarships, programmes and jobs abroad (company name from the user, not in the video).
   {
     name: "Michael Odamibohin",
-    role: "Founder, AI platform for studying abroad",
+    role: "Founder, Crosena",
     thumb: "/images/testimonials/michael-odamibohin.jpg",
     introSeconds: 45,
   },
