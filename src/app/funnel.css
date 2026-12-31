@@ -2802,6 +2802,12 @@ form.fn-step {
     line-height: 1.06;
   }
 
+  .fn-hero__lead {
+    margin-top: 16px;
+    font-size: 17px;
+    line-height: 24px;
+  }
+
   .fn-ticks {
     gap: 10px;
     margin-top: 20px;
