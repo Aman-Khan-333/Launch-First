@@ -29,7 +29,7 @@ const labelOf = (el: Element) =>
  * - PageView on every page, including client-side navigations
  * - ViewContent on a case study
  * - Nothing for the pricing form: its senders aren't checked for fit. "Lead" is kept for qualified /mvp leads
- * - Schedule when a scope call is booked in the calendar
+ * - Nothing when a call is booked in the popup: without a booking ID, Meta could count it twice
  * - Contact when the email address is clicked
  * - BookCallClick when a "Book a call" button opens the calendar
  * - Click for every other button and link, with its label, link and section
@@ -77,7 +77,7 @@ export function MetaPixel() {
       if (e.origin !== BOOKING_ORIGIN || !Array.isArray(e.data) || e.data[0] !== BOOKING_COMPLETE) return;
       if (booked) return; // one booking, one event
       booked = true;
-      track("Schedule", { content_name: "Free scope call" });
+      // Google only: this message carries no booking ID, so Meta could count the CRM's report of the same call twice
       trackGoogle("schedule_call", { method: "Booking popup" });
     };
 
