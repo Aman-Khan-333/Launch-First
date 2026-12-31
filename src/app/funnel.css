@@ -474,13 +474,6 @@ form.fn-step {
   color: rgba(255, 255, 255, 0.72);
 }
 
-.fn-card__contact a {
-  color: #fff;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .fn-error {
   margin-top: 6px;
   font-size: 14px;

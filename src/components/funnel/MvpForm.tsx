@@ -279,12 +279,7 @@ export function MvpForm({ children }: { children?: React.ReactNode }) {
                 </div>
               ))}
               {step === 2 && (
-                <p className="fn-card__contact">
-                  We may email, call, text or WhatsApp you about your project.{" "}
-                  <a href="/privacy/" target="_blank">
-                    Privacy policy
-                  </a>
-                </p>
+                <p className="fn-card__contact">We may email, call, text or WhatsApp you about your project.</p>
               )}
               <div className="fn-step__nav">
                 {step > 1 && back}
