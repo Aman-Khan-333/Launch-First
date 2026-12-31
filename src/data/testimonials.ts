@@ -140,21 +140,20 @@ export const testimonials: VideoTestimonial[] = [
 ];
 
 // The ad page (/mvp) shows only these six, with its own edits of the videos (31 Dec 2026): each opens with a reel of the
-// founder's best lines, up to introSeconds. The home and service pages keep the videos listed above.
-const AD_PAGE: (Pick<FounderClip, "name" | "introSeconds"> & Partial<FounderClip>)[] = [
+// founder's best lines, without the "Up next" badge (no introSeconds). The home and service pages keep the videos listed above.
+const AD_PAGE: (Pick<FounderClip, "name"> & Partial<FounderClip>)[] = [
   // crosena.com: AI platform that matches people to scholarships, programmes and jobs abroad (company name from the user, not in the video).
   {
     name: "Michael Odamibohin",
     role: "Founder, Crosena",
     thumb: "/images/testimonials/michael-odamibohin.jpg",
-    introSeconds: 45,
   },
   // Role as said in the video: "a fractional chief growth officer". No company is named.
-  { name: "Chris Prouty", role: "Fractional Chief Growth Officer", thumb: "/images/testimonials/chris-prouty.jpg", introSeconds: 34 },
-  { name: "Godswill Peter", introSeconds: 47 },
-  { name: "Todd Degner", introSeconds: 49 },
-  { name: "Jason Hole", role: "Founder, Herd", thumb: "/images/testimonials/jason-hole.jpg", introSeconds: 45 },
-  { name: "Estelle Gonzales", introSeconds: 39 },
+  { name: "Chris Prouty", role: "Fractional Chief Growth Officer", thumb: "/images/testimonials/chris-prouty.jpg" },
+  { name: "Godswill Peter" },
+  { name: "Todd Degner" },
+  { name: "Jason Hole", role: "Founder, Herd", thumb: "/images/testimonials/jason-hole.jpg" },
+  { name: "Estelle Gonzales" },
 ];
 
 export const adPageFounders = AD_PAGE.map((a) => {
