@@ -2804,7 +2804,7 @@ form.fn-step {
 
   .fn-hero__lead {
     margin-top: 16px;
-    font-size: 17px;
+    font-size: min(17px, 4.7vw);
     line-height: 24px;
   }
 

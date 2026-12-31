@@ -113,7 +113,10 @@ export default function MvpPage() {
               <span className="fn-mark">Live in 14 days</span>, <br className="fn-hero__br" />
               or we work free.
             </h1>
-            <p className="fn-hero__lead">You bring the idea. We build a production-ready product, with no vibe coding.</p>
+            <p className="fn-hero__lead">
+              From idea to production-ready MVP. <br className="fn-phone" />
+              No vibe coding.
+            </p>
             <Ticks items={["One fixed price, agreed before any code", "You own 100% of the code"]} />
           </div>
           <MvpForm>
