@@ -311,8 +311,10 @@ export function sendLead(s: Session) {
   );
 }
 
+// A booking in GHL's own widget (the backup calendar): it never tells the page the booking's id
+const NO_ID = "no-id";
 /** `id`: the event id of a booking made through /api/book, which the server has reported to Meta under the same id. */
-export const markBooked = (id?: string) => write(BOOKING, id || newId());
+export const markBooked = (id?: string) => write(BOOKING, id || NO_ID);
 
 export const CALL_MINUTES = 30;
 export const CALL_TITLE = "Free scope call with Launch First";
@@ -402,7 +404,7 @@ export async function bookCall(start_time: string, timezone: string, s: Session,
  * redirect). Opening /booked any other way sends nothing.
  */
 export function sendSchedule(calendarOrigin: string) {
-  const id = read(BOOKING) || (!read(BOOKED) && document.referrer.startsWith(calendarOrigin) ? newId() : null);
+  const id = read(BOOKING) || (!read(BOOKED) && document.referrer.startsWith(calendarOrigin) ? NO_ID : null);
   const s = readSession();
   if (!id || s?.internal) return () => {};
   return whenPixelReady(async () => {
@@ -416,9 +418,10 @@ export function sendSchedule(calendarOrigin: string) {
       try {
         localStorage.setItem(SCHEDULED, JSON.stringify([...known, ...marks].slice(-40)));
       } catch {}
-      await describeVisitor(s);
+      if (id !== NO_ID) await describeVisitor(s);
     }
-    track("Schedule", { content_name: "Free scope call" }, id);
+    // Without the booking's id Meta could count it twice, so the CRM's own report stands alone
+    if (id !== NO_ID) track("Schedule", { content_name: "Free scope call" }, id);
     trackGoogle("schedule_call", { method: "MVP form" });
   });
 }
