@@ -20,10 +20,12 @@ export type VideoTestimonial = {
   captions?: string;
   /** Length of the highlight reel at the start of the video, in seconds: the "Up next" badge shows until the founder starts introducing themselves. Omit for no badge. */
   introSeconds?: number;
+  /** The picture has its own small captions (a call recording): ours go on a strip over them in the card. */
+  captionsInPicture?: boolean;
 };
 
 /** What a video card needs to play. The rest is only for pages that show the "Delivered in" heading. */
-export type FounderClip = Pick<VideoTestimonial, "name" | "role" | "thumb" | "video" | "captions" | "introSeconds">;
+export type FounderClip = Pick<VideoTestimonial, "name" | "role" | "thumb" | "video" | "captions" | "introSeconds" | "captionsInPicture">;
 
 export const headingOf = (t: VideoTestimonial) => `${t.industry} ${t.type} Delivered in ${t.delivered}`;
 
@@ -137,28 +139,33 @@ export const testimonials: VideoTestimonial[] = [
   },
 ];
 
-// Founders shown on the ad page only (/mvp): no delivery time is known for these, so they stay out of the list above.
-export const adPageFounders: FounderClip[] = [
+// The ad page (/mvp) shows only these six, with its own edits of the videos (31 Dec 2026): each opens with a reel of the
+// founder's best lines, up to introSeconds. The home and service pages keep the videos listed above.
+const AD_PAGE: (Pick<FounderClip, "name" | "introSeconds"> & Partial<FounderClip>)[] = [
+  // The company isn't named in the video: "a software as a service AI company" for studying and working abroad.
   {
-    // Role as said in the video: "a fractional chief growth officer". No company is named.
-    name: "Chris Prouty",
-    role: "Fractional Chief Growth Officer",
-    thumb: "/images/testimonials/chris-prouty.jpg",
-    video: "/videos/chris-prouty.mp4",
-    captions: "/captions/chris-prouty.vtt",
+    name: "Michael Odamibohin",
+    role: "Founder, AI platform for studying abroad",
+    thumb: "/images/testimonials/michael-odamibohin.jpg",
+    introSeconds: 45,
   },
-  {
-    name: "Ide Ehigiato",
-    role: "Founder, Wedding Realm",
-    thumb: "/images/testimonials/ide-ehigiato.jpg",
-    video: "/videos/ide-ehigiato.mp4",
-    captions: "/captions/ide-ehigiato.vtt",
-  },
-  {
-    name: "Jason Hole",
-    role: "Founder, Herd",
-    thumb: "/images/testimonials/jason-hole.jpg",
-    video: "/videos/jason-hole.mp4",
-    captions: "/captions/jason-hole.vtt",
-  },
+  // Role as said in the video: "a fractional chief growth officer". No company is named.
+  { name: "Chris Prouty", role: "Fractional Chief Growth Officer", thumb: "/images/testimonials/chris-prouty.jpg", introSeconds: 34 },
+  { name: "Godswill Peter", introSeconds: 47 },
+  { name: "Todd Degner", introSeconds: 49 },
+  { name: "Jason Hole", role: "Founder, Herd", thumb: "/images/testimonials/jason-hole.jpg", introSeconds: 45 },
+  { name: "Estelle Gonzales", introSeconds: 39 },
 ];
+
+export const adPageFounders = AD_PAGE.map((a) => {
+  const file = a.name.toLowerCase().replace(" ", "-");
+  const known = testimonials.find((t) => t.name === a.name);
+  return {
+    role: known?.role,
+    thumb: known?.thumb,
+    ...a,
+    video: `/videos/mvp/${file}.mp4`,
+    captions: `/captions/mvp/${file}.vtt`,
+    captionsInPicture: true,
+  } as FounderClip;
+});

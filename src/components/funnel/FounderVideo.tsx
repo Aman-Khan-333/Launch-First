@@ -2,35 +2,31 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { adPageFounders, testimonials } from "@/data/testimonials";
+import { adPageFounders, testimonials, type FounderClip } from "@/data/testimonials";
 import { Check } from "../icons";
 import { VideoCard } from "../Testimonials";
 import { SectionHeader } from "../ui";
 import { PlayerControls } from "./PlayerControls";
 
-// Everything here is said in the founder's video (public/captions/<name>.vtt). The quotes are word for word, except Mike Turner's: "they’re" stands in for the agency's name.
-// The first story leads: on wide screens it takes a whole row and shows its facts.
-const STORIES = [
+// Everything here is said in the founder's video (their .vtt captions). The quotes are word for word, except that Launch First is "they" in Chris Prouty's.
+// The ad page shows only these six, each with its own edit of the video (31 Dec 2026).
+type Story = { name: string; hook: string[]; quote: string; facts?: string[]; t: FounderClip };
+
+const STORIES: Story[] = [
   {
-    name: "Dionis Taveras",
-    hook: ["Launched the app. Then ", "investors came calling."],
-    quote: "We got an offer to invest more than what we’re asking.",
-    facts: ["Paid jobs already processed, ahead of plan", "Approved on both app stores", "Several offers to buy the company already"],
+    name: "Michael Odamibohin",
+    hook: ["Nearly 1,000 sign-ups ", "in\u00a0five\u00a0days."],
+    quote: "I was literally hoping I would get about a thousand sign-ups in a month. But it turned out that this has happened in less than a week.",
   },
   {
     name: "Chris Prouty",
-    hook: ["Lovable for a hobby. ", "Not for a business."],
-    quote: "While vibe coding is great to create proofs of concept or mockups, once you try to sell it, things start to fall apart.",
+    hook: ["Vibe-coded demo to ", "enterprise sales."],
+    quote: "They built the actual SaaS product. We were able to sell that product into very large organizations.",
   },
   {
-    name: "Ide Ehigiato",
-    hook: ["AI can write code. ", "They got the vision."],
-    quote: "You can get AI to code for you these days. But you really want the human element.",
-  },
-  {
-    name: "Jason Hole",
-    hook: ["From a pub idea to ", "the App Store."],
-    quote: "It’s going to be a two-week sprint… this will be delivered on this date, which 99% of the time it was delivered.",
+    name: "Godswill Peter",
+    hook: ["Skeptical at first. Now ", "ready for investors."],
+    quote: "I can confidently say that I have something that I could put in front of even potential investors.",
   },
   {
     name: "Todd Degner",
@@ -38,33 +34,27 @@ const STORIES = [
     quote: "We’ve been able to bootstrap and build something that’s complete, and keep that equity and ownership in-house.",
   },
   {
-    name: "Godswill Peter",
-    hook: ["Skeptical at first. Now ", "ready for investors."],
-    quote: "I have something that I could put in front of even potential investors and say, look, this thing right here, it works.",
-  },
-  {
-    name: "Blake Wilson",
-    hook: ["So good, the ", "parent company copied it."],
-    quote: "My parent company has stolen a good few parts of my website and put it onto theirs, with my permission, of course.",
-  },
-  {
-    name: "Darin Chase",
-    hook: ["Left a slow dev team. Now ", "ships weekly."],
-    quote: "My expectations were not just met but exceeded.",
+    name: "Jason Hole",
+    hook: ["From a pub idea to ", "the App Store."],
+    quote: "It’s going to be a two-week sprint… this will be delivered on this date, which 99% of the time it was delivered.",
   },
   {
     name: "Estelle Gonzales",
     hook: ["From a paper napkin to ", "a live MVP."],
     quote: "You could come up with multiple MVPs in a short amount of time.",
   },
-  {
-    name: "Mike Turner",
-    hook: ["A fractional CTO’s ", "go-to build team."],
-    quote: "I can take on more projects now because they’re there to back me up.",
-  },
-].map((s) => ({ ...s, t: [...testimonials, ...adPageFounders].find((t) => t.name === s.name)! }));
+].map((s) => ({ ...s, t: adPageFounders.find((t) => t.name === s.name)! }));
 
-function Story({ s, playing, onPlay }: { s: (typeof STORIES)[number]; playing: boolean; onPlay: () => void }) {
+// The thank-you note
+const THANK_YOU: Story = {
+  name: "Dionis Taveras",
+  hook: ["Launched the app. Then ", "investors came calling."],
+  quote: "We got an offer to invest more than what we’re asking.",
+  facts: ["Paid jobs already processed, ahead of plan", "Approved on both app stores", "Several offers to buy the company already"],
+  t: testimonials.find((t) => t.name === "Dionis Taveras")!,
+};
+
+function StoryCard({ s, playing, onPlay }: { s: Story; playing: boolean; onPlay: () => void }) {
   return (
     <VideoCard t={s.t} playing={playing} onPlay={onPlay} controls={(v) => <PlayerControls video={v} captions={!!s.t.captions} />}>
       <div className="fn-story">
@@ -97,17 +87,17 @@ function Story({ s, playing, onPlay }: { s: (typeof STORIES)[number]; playing: b
   );
 }
 
-/** One founder's video on its own, for the thank-you note: the first story. */
+/** One founder's video on its own, for the thank-you note: Dionis Taveras. */
 export function OneFounder() {
   const [playing, setPlaying] = useState(false);
   return (
     <ul className="fn-stories__grid">
-      <Story s={STORIES[0]} playing={playing} onPlay={() => setPlaying(true)} />
+      <StoryCard s={THANK_YOU} playing={playing} onPlay={() => setPlaying(true)} />
     </ul>
   );
 }
 
-/** Every founder's video as a card: the video, the hook, their words, who they are. One plays at a time, loaded on tap. */
+/** The ad page's videos as cards: the video, the hook, their words, who they are. One plays at a time, loaded on tap. */
 export function FounderVideo() {
   const [playing, setPlaying] = useState<number | null>(null);
 
@@ -116,7 +106,7 @@ export function FounderVideo() {
       <SectionHeader pill="Founder stories" title="Founders, in their own words" />
       <ul className="fn-stories__grid">
         {STORIES.map((s, i) => (
-          <Story key={s.name} s={s} playing={playing === i} onPlay={() => setPlaying(i)} />
+          <StoryCard key={s.name} s={s} playing={playing === i} onPlay={() => setPlaying(i)} />
         ))}
       </ul>
     </section>

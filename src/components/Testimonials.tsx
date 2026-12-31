@@ -149,7 +149,7 @@ export function VideoCard({
               {t.captions && <track kind="captions" src={t.captions} srcLang="en" label="English" default />}
             </video>
             {caption.length > 0 && (
-              <div className="v-cap" aria-hidden="true">
+              <div className={`v-cap${t.captionsInPicture ? " v-cap--strip" : ""}`} aria-hidden="true">
                 {caption.map((line, i) => (
                   <span key={i}>{line}</span>
                 ))}
