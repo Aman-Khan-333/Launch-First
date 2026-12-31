@@ -323,12 +323,39 @@ export const utcStamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]
 /** Links that put the booked call in the visitor's own calendar. */
 export function calendarLinks(start: string) {
   const at = Date.parse(start);
-  const google = new URL("https://calendar.google.com/calendar/render?action=TEMPLATE");
-  google.searchParams.set("text", CALL_TITLE);
-  google.searchParams.set("dates", `${utcStamp(at)}/${utcStamp(at + CALL_MINUTES * 60_000)}`);
-  google.searchParams.set("details", CALL_NOTE);
-  google.searchParams.set("location", "Google Meet");
-  return { google: google.toString(), file: `/api/ics/?start=${encodeURIComponent(new Date(at).toISOString())}` };
+  const end = at + CALL_MINUTES * 60_000;
+  // Spaces as %20: Outlook shows a "+" as it is
+  const link = (base: string, params: Record<string, string>) => `${base}?${new URLSearchParams(params).toString().replace(/\+/g, "%20")}`;
+  const outlook = (host: string) =>
+    link(`https://${host}/calendar/0/deeplink/compose`, {
+      path: "/calendar/action/compose",
+      rru: "addevent",
+      subject: CALL_TITLE,
+      startdt: new Date(at).toISOString(),
+      enddt: new Date(end).toISOString(),
+      body: CALL_NOTE,
+      location: "Google Meet",
+    });
+  return {
+    google: link("https://calendar.google.com/calendar/render", {
+      action: "TEMPLATE",
+      text: CALL_TITLE,
+      dates: `${utcStamp(at)}/${utcStamp(end)}`,
+      details: CALL_NOTE,
+      location: "Google Meet",
+    }),
+    outlook: outlook("outlook.live.com"),
+    office: outlook("outlook.office.com"),
+    yahoo: link("https://calendar.yahoo.com/", {
+      v: "60",
+      title: CALL_TITLE,
+      st: utcStamp(at),
+      et: utcStamp(end),
+      desc: CALL_NOTE,
+      in_loc: "Google Meet",
+    }),
+    file: `/api/ics/?start=${encodeURIComponent(new Date(at).toISOString())}`,
+  };
 }
 
 export type Call = { start: string; timezone: string };
