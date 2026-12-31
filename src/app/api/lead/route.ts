@@ -5,9 +5,9 @@ import { answersText, BUDGETS, isEmail, isTooLate, LAST_STEP, notFit, pick, STAG
 import { alreadyReported, clip, ipZone, leadsApi, pause, refuse, testing, visitor } from "@/lib/leads-api";
 
 /**
- * Pricing-form leads to the CRM (GHL) through the leads API. The ingest key lives only here, on the
+ * Qualified /mvp leads to the CRM (GHL) through the leads API. The ingest key lives only here, on the
  * server (INGEST_KEY in Vercel's environment variables); the browser never sees it. The leads API reports a Lead to
- * Meta when it gets an event_id: that is only for qualified /mvp leads, never for the pricing form.
+ * Meta when it gets an event_id. The home page's pricing form is only kept in our own dashboard: never the CRM or Meta.
  */
 
 /**
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
     utm: b.utm,
     utm_first: b.utm_first,
   };
-  if (mvp && mvp.fit !== "yes") {
+  if (!mvp || mvp.fit !== "yes") {
     toDashboard({ ...entry, crm: "not_sent" });
     return NextResponse.json({ ok: true });
   }
@@ -86,28 +86,26 @@ export async function POST(req: NextRequest) {
     email,
     first_name: (first || "").slice(0, 80),
     last_name: rest.join(" ").slice(0, 80),
-    form_name: "Get pricing form",
-    message: [clip(b.stage, 120) && `Stage: ${clip(b.stage, 120)}`, clip(b.idea, 1800)].filter(Boolean).join("\n\n"),
     page_url: clip(b.page_url, 500),
     ...visitor(req, b),
     ...mvp,
-    ...(mvp && test.test ? { tags: [...mvp.tags, "web-test"] } : {}),
+    ...(test.test ? { tags: [...mvp.tags, "web-test"] } : {}),
     ...test,
   };
 
   try {
     let res = await leadsApi("/lead", body);
     // The CRM failed or timed out: the leads API asks for one more try after a pause
-    if (funnel && res.status === 502) {
+    if (res.status === 502) {
       await pause(2000);
       res = await leadsApi("/lead", body);
     }
-    if (funnel && !res.ok) console.error(`MVP form: step ${b.step} not saved (${res.status})`);
+    if (!res.ok) console.error(`MVP form: step ${b.step} not saved (${res.status})`);
     const json = await res.json().catch(() => ({}));
     toDashboard({ ...entry, crm: json.ok ? "saved" : "failed" });
     // The id the server reported, for the browser's copy of the same Lead. No id (a test, or a person Meta already
     // has a Lead for, from any device or an instant form): the browser stays quiet too
-    const event_id = json.ok && mvp?.event_id && !test.test && !alreadyReported(json) ? json.event_id || mvp.event_id : undefined;
+    const event_id = json.ok && mvp.event_id && !test.test && !alreadyReported(json) ? json.event_id || mvp.event_id : undefined;
     return NextResponse.json({ ok: !!json.ok, error: json.error, event_id }, { status: res.status });
   } catch {
     toDashboard({ ...entry, crm: "failed" });

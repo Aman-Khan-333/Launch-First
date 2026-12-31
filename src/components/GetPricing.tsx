@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, ChevronRight, Mail } from "./icons";
 import { Select } from "./Select";
-import { attribution, firstAd, isInternal, isTest, trackCustom, trackGoogle } from "@/lib/pixel";
+import { attribution, firstAd, isTest, trackGoogle } from "@/lib/pixel";
 import { MeetCallButton, Pill } from "./ui";
 
 // Submissions are emailed to this inbox through FormSubmit (formsubmit.co). The very first submission makes
@@ -54,8 +54,7 @@ export function GetPricing() {
 
     setDraft(next);
     setStatus("sent");
-    // Its own name: "Lead" means a qualified /mvp lead only
-    if (!isInternal(email)) trackCustom("PricingRequest", { content_name: "Get pricing form", content_category: next.stage });
+    // Google only: Meta hears nothing about this form, whose senders aren't checked for fit
     trackGoogle("generate_lead", { form_name: "Get pricing form" });
     setErrorDetail("");
     const controller = new AbortController();
@@ -70,9 +69,9 @@ export function GetPricing() {
     })
       .then((r) => r.ok)
       .catch(() => false);
-    // The lead also goes to the CRM (GHL), through this site's own /api/lead.
+    // Our own dashboard's copy, through this site's /api/lead. It does not go to the CRM (GHL).
     const { utm, fbc } = attribution();
-    const crm = fetch("/api/lead", {
+    const saved = fetch("/api/lead", {
       method: "POST",
       signal: controller.signal,
       headers: { "Content-Type": "application/json" },
@@ -106,7 +105,7 @@ export function GetPricing() {
         throw new Error(json.message || `FormSubmit returned ${res.status}`);
       }
     } catch (err) {
-      if ((await studio) || (await crm)) {
+      if ((await studio) || (await saved)) {
         console.warn("Pricing form: the email did not send, but the studio received the request.", err);
         return;
       }
